@@ -1,7 +1,7 @@
 /* Siddur offline worker: keeps the app and the three siddur texts on the phone.
    Strategy: answer from the cache at once, refresh the cache from the network in the background,
    so an update is seen on the next opening. Bump VERSION on every release. */
-const VERSION = 'siddur-202612080112';
+const VERSION = 'siddur-202612080137';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'siddur-ash.json', 'siddur-sef.json', 'siddur-em.json'];
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;

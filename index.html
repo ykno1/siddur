@@ -172,6 +172,16 @@ input[type=date],input[type=time]{min-height:44px;border:1px solid var(--ln);bor
 .ded .names{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:20px;line-height:1.5;color:var(--ink)}
 .ded .tn{font-family:"Frank Ruhl Libre",serif;color:var(--mu);font-size:16px}
 a.btn{color:inherit;text-decoration:none}
+.rec{margin:4px 0 14px}
+.rec .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.rec .btn svg{width:14px;height:14px;fill:currentColor}
+.rec .who,.rec .msg{color:var(--mu);font-size:15px}
+.rec.playing .row{display:none}
+.recp{max-width:560px}
+.recp iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:12px;background:#000}
+.recp .cap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;font-size:15px;color:var(--mu)}
+.recp .cap a{color:inherit}
+
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;justify-content:center}
 .btn.pri:hover{background:var(--ink);opacity:.9}
 .instw{margin-block:6px 2px}
@@ -789,6 +799,59 @@ async function load(n) {
   return (books[n] = JSON.parse(txt));
 }
 
+// recordings of the cantor Moshe Hilel on YouTube, Jerusalem Sephardi nusach. Shown in nusach Edot HaMizrach only.
+// They are played in YouTube's own player, loaded only when the button is tapped; nothing is copied into the app.
+const RECS = [
+  { id: 'Rzrj752-3KU', t: 'קריאת שמע בנוסח ירושלמי', cc: 1, pr: /^(shacharit|arvit|shema)$/, sec: /^(ק"ש|קריאת שמע)/, sel: 'p.t', at: /^שמע ישראל/ },
+  { id: '8DOTOv_jcMw', t: 'סדר שירת ההלל', pr: /^shacharit$/, sec: /^הלל$/ },
+  { id: 'D9GWX7gUSsQ', t: 'קריאת התורה לראש חודש', cc: 1, pr: /^shacharit$/, sec: /^קריאת התורה לראש חודש$/, sel: 'p.t', at: /צו את בני ישראל/ },
+  { id: 'aGS1WstyhDU', t: 'קריאת התורה ליום פורים', cc: 1, pr: /^shacharit$/, sec: /^קריאה לפורים$/ },
+  { id: 'YtK3ddHF_3k', t: 'ברכת כהנים', pr: /^(shacharit|mincha)$/, sel: 'p.r, p.lab', at: /^(היום\s*)?ברכת כהנים/ },
+];
+const bare = (s) => s.replace(/[֑-ׇ]/g, (m) => (m === '־' ? ' ' : '')).replace(/[\s ]+/g, ' ').trim();
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+function closeRecs() {
+  for (const b of document.querySelectorAll('.rec.playing')) { b.classList.remove('playing'); b.querySelector('.recp')?.remove(); }
+}
+function recBox(r) {
+  const box = el('div', 'rec'), row = el('div', 'row'), url = 'https://www.youtube.com/watch?v=' + r.id;
+  const a = el('a', 'btn'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  a.innerHTML = PLAY; a.append('האזנה: ' + r.t);
+  const msg = el('span', 'msg'); msg.setAttribute('role', 'status');
+  row.append(a, el('span', 'who', 'בקולו של החזן משה הלל'), msg); box.append(row);
+  a.addEventListener('click', (e) => {
+    if (!isTop) return;                       // inside another page (the claude.ai preview): open YouTube in a new tab
+    e.preventDefault();
+    if (!navigator.onLine) { msg.textContent = 'ההקלטה דורשת חיבור לאינטרנט.'; return; }
+    msg.textContent = '';
+    closeRecs();
+    const p = el('div', 'recp'), f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + r.id + '?autoplay=1&playsinline=1&rel=0';
+    f.title = r.t + ', החזן משה הלל';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    const cap = el('div', 'cap'), yt = el('a', '', 'פתיחה ביוטיוב'), x = el('button', 'btn', 'סגירת הנגן');
+    yt.href = url; yt.target = '_blank'; yt.rel = 'noopener';
+    x.type = 'button'; x.addEventListener('click', () => { closeRecs(); a.focus(); });
+    cap.append(el('span', '', 'החזן משה הלל, מתוך YouTube' + (r.cc ? ', ברישיון CC BY' : '')), yt, x);
+    p.append(f, cap); box.append(p); box.classList.add('playing');
+  });
+  return box;
+}
+function addRecs(sec, prayer, title) {
+  if (S.nus !== 'em') return;
+  for (const r of RECS) {
+    if (!r.pr.test(prayer) || (r.sec && !r.sec.test(title))) continue;
+    if (r.at) {
+      const p = [...sec.querySelectorAll(r.sel)].find((n) => !n.closest('details.skip') && r.at.test(bare(n.textContent)));
+      if (p) p.before(recBox(r));
+    } else {
+      const h = sec.querySelector(':scope > summary, :scope > h2');
+      if (h) h.after(recBox(r));
+    }
+  }
+}
+
 async function renderText(c) {
   const my = ++token, main = $('#text'), toc = $('#toc');
   if (!books[S.nus]) { main.textContent = ''; main.append(el('p', 'load', 'טוען את נוסח ' + NUSN[S.nus] + '…')); toc.textContent = ''; }
@@ -826,6 +889,7 @@ async function renderText(c) {
     else { sec = el('section', 'blk'); sec.append(h); }
     sec.id = id;
     renderItems(b.items, sec, F);
+    addRecs(sec, c.prayer, b.t);
     main.append(sec);
     const tb = el('button', '', b.t); tb.type = 'button';
     tb.addEventListener('click', () => { if (sec.tagName === 'DETAILS') sec.open = true; sec.scrollIntoView(); });
