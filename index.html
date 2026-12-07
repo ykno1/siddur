@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>סידור תפילה</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="סידור">
+<meta name="theme-color" id="tcl" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" id="tcd" content="#14110e" media="(prefers-color-scheme: dark)">
+<meta name="claude:search" content="סידור תפילה דיגיטלי בנוסח אשכנז, ספרד ועדות המזרח, ליחיד ולמניין. הסידור בוחר את התפילה של השעה לפי זמני היום, ומוסיף מעצמו את התוספות של ראש חודש, חנוכה, פורים, תעניות ועשרת ימי תשובה. טקסט מנוקד בעמודה אחת, הוראות באדום, סרגל שמיים עם זמני היום ותגיות של מה אומרים היום. דומה לסידור מודפס או לאפליקציית סידור.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<script>try { const t = localStorage.getItem('siddur.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* VOICE calm and reverent, an everyday tool used three times a day
+   IDEA a printed siddur page: black text, rubrics in red ink, a gold ribbon marking what is said today
+   PICTURE the day's sky as a band with the three prayer windows under it and a "now" line
+   COLOUR white paper, ink #1c1a17, rubric red #a1232e, gold ribbon; night: #14110e with pale red and gold
+   TYPE Frank Ruhl Libre for prayers and titles, Heebo for the interface
+   LAYOUT one text column; a compact day header (zmanim folded); a sticky section strip on top;
+          the prayer switcher at the bottom, within thumb reach; night colours from sunset to sunrise */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14110e);--sf:light-dark(#f6f1e9,#211c17);--ink:light-dark(#1c1a17,#eee7db);--mu:light-dark(#5f574d,#b6ab9c);--ln:light-dark(#e3dbcf,#3b332a);--red:light-dark(#a1232e,#f2a3a5);--gd:light-dark(#77520a,#e8c26a);--rb:light-dark(#f6e8c8,#3a2e16);--fs:21px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom));margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Heebo,"Noto Sans Hebrew",Arial,sans-serif;overflow-x:clip;word-spacing:.03em}
+button,select,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+::selection{background:var(--rb);color:var(--ink)}
+:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:max(16px,4vw)}
+.top{display:flex;align-items:center;gap:10px;padding-block:12px 4px;flex-wrap:wrap}
+.brand{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:26px;line-height:1.2;margin:0;margin-inline-end:auto}
+select,.btn{min-height:44px;border:1px solid var(--ln);background:var(--bg);border-radius:12px;padding:0 14px;font-size:16px;cursor:pointer;touch-action:manipulation}
+.btn{display:inline-flex;align-items:center;gap:6px}
+.btn:hover,select:hover{background:var(--sf)}
+.btn svg{width:18px;height:18px}
+.today{display:grid;gap:14px 44px;padding-block:6px 16px}
+@media(min-width:760px){.today{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.hd{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0}
+.sub{color:var(--mu);font-size:16px;margin:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips li{background:var(--sf);border-radius:999px;padding:2px 12px;font-size:15px;white-space:nowrap}
+.chips li.m{background:var(--rb);color:var(--gd);font-weight:700}
+.ov{margin:12px 0 0;font-size:15px;color:var(--mu)}
+.linkb{background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;padding:4px 2px;font-size:15px}
+.zmd{border:1px solid var(--ln);border-radius:12px;align-self:start}
+.zmd>summary{min-height:48px;display:flex;align-items:center;gap:10px;padding:4px 14px;font-size:15px;color:var(--mu)}
+.zmd>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:auto;transition:transform .2s}
+.zmd[open]>summary::after{transform:rotate(-135deg)}
+.zmd>summary b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.zmd .zin{padding:4px 14px 14px}
+.sky{position:relative;margin-top:8px}
+.skyb{height:44px;border-radius:10px;box-shadow:inset 0 -1px 0 rgb(0 0 0/.12)}
+.pills{position:relative;height:30px;margin-top:6px}
+.pill{position:absolute;top:0;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--sf);color:var(--mu);font-size:14px;overflow:hidden;white-space:nowrap}
+.pill.cur{background:var(--ink);color:var(--bg);font-weight:500}
+.nowl{position:absolute;top:-4px;height:86px;width:2px;margin-inline-start:-1px;background:var(--ink);pointer-events:none}
+.nowl::before{content:"";position:absolute;top:-5px;inset-inline-start:-4px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.zm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 0;padding:0;list-style:none;text-align:center}
+.zm span{display:block;font-size:14px;line-height:1.35;color:var(--mu)}
+.zm b{display:block;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.fine{font-size:14px;color:var(--mu);margin:8px 0 0}
+.locrow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#locmsg{font-size:15px;color:var(--mu);margin:6px 0 0}
+#locmsg.err{color:var(--red)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--ln)}
+.bar .wrap{display:flex;gap:4px 10px;align-items:center;padding-block:4px}
+.barp{flex:none;font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:18px;padding-inline-end:10px;border-inline-end:1px solid var(--ln)}
+.mode{margin-top:12px}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--ln);border-radius:12px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;padding:0 16px;font-size:16px;cursor:pointer;touch-action:manipulation}
+.seg button:hover{background:var(--sf)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}
+.toc{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc button{flex:none;border:0;background:none;color:var(--mu);font-size:15px;padding:6px 10px;border-radius:9px;cursor:pointer;white-space:nowrap;min-height:40px}
+.toc button:hover{background:var(--sf);color:var(--ink)}
+.bnav{position:fixed;inset-inline:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+.bnav .in{display:flex;max-width:560px;margin-inline:auto;padding:6px 6px 4px}
+.tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:64px;border:0;background:none;cursor:pointer;font-size:15px;font-weight:500;padding:2px;line-height:1.25;color:var(--mu);touch-action:manipulation}
+.tab .ic{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background-color .2s}
+.tab svg{width:22px;height:22px}
+.tab small{font-size:15px;font-weight:400;color:var(--mu);white-space:nowrap}
+.tab:hover .ic{background:var(--sf)}
+.tab[aria-pressed=true]{color:var(--ink);font-weight:700}
+.tab[aria-pressed=true] .ic{background:var(--ink);color:var(--bg)}
+.tab small.now{color:var(--red);font-weight:500}
+.msheet{position:fixed;bottom:0;inset-inline:0;margin-inline:auto;max-width:560px;z-index:21;background:var(--bg);border-radius:18px 18px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 0 0 1px var(--ln),0 -10px 40px rgb(0 0 0/.25)}
+.msheet .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);margin:0 auto 10px}
+.msheet h2{font-size:24px;margin:0 0 8px}
+.mlist{display:grid;gap:8px}
+.mitem{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:start;border:1px solid var(--ln);border-radius:12px;background:var(--bg);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+.mitem:hover{background:var(--sf)}
+.mitem b{display:block;font-family:"Frank Ruhl Libre",serif;font-size:19px;line-height:1.3}
+.mitem span{display:block;font-size:15px;color:var(--mu);line-height:1.4}
+.mitem[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mitem[aria-pressed=true] span{color:inherit;opacity:.8}
+.mitem svg{width:22px;height:22px;flex:none}
+.msep{border:0;border-top:1px solid var(--ln);margin:12px 0}
+@media(prefers-reduced-motion:no-preference){.msheet:not([hidden]){animation:up .22s ease-out}.sheet:not([hidden]){animation:fade .18s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}}
+main{max-width:42em;margin-inline:auto;padding:6px max(16px,4vw) 48px}
+.blk{scroll-margin-top:64px;border-top:1px solid var(--ln);margin-top:30px;padding-top:18px}
+.blk:first-child{border-top:0;margin-top:8px}
+h2{font-family:"Frank Ruhl Libre",serif;font-size:30px;line-height:1.2;font-weight:700;margin:0 0 10px}
+h3{font-family:"Frank Ruhl Libre",serif;font-size:23px;line-height:1.3;margin:20px 0 4px}
+.t{font-family:"Frank Ruhl Libre",serif;font-size:var(--fs);line-height:2.05;margin:0 0 .55em;white-space:pre-line}
+.t .b{font-weight:700}
+.sm,.ri{font-family:Heebo,sans-serif;font-size:max(14px,.7em);line-height:1.5;color:var(--red)}
+.bg{font-size:1.15em}
+.r{color:var(--red);font-size:15px;line-height:1.65;margin:16px 0 4px}
+.n{color:var(--mu);font-size:15px;line-height:1.65;margin:8px 0;padding-inline-start:12px;border-inline-start:2px solid var(--ln)}
+.info{background:var(--sf);border-radius:10px;padding:12px 16px;font-size:16px;margin:16px 0}
+.add{background:var(--sf);border-radius:12px;padding:10px 16px 2px;margin:10px 0 14px}
+.lab{font-size:15px;color:var(--red);margin:0 0 4px}
+.tag{display:inline-block;background:var(--rb);color:var(--gd);font:700 14px/1.6 Heebo,sans-serif;border-radius:999px;padding:0 10px;margin-inline-end:8px;vertical-align:middle;white-space:nowrap}
+.off{opacity:.4}
+.on{background:color-mix(in srgb,var(--rb) 75%,transparent);border-radius:4px}
+details.skip{margin:8px 0;border:1px dashed var(--ln);border-radius:10px}
+details summary{list-style:none;cursor:pointer}
+details summary::-webkit-details-marker{display:none}
+details.skip>summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 14px;color:var(--mu);font-size:15px}
+details.skip>summary::before,details.blk>summary::after{content:"+";font-weight:700;width:1em;text-align:center;flex:none}
+details[open].skip>summary::before,details[open].blk>summary::after{content:"−"}
+.why{margin-inline-start:auto;font-size:14px;white-space:nowrap;background:var(--sf);border-radius:999px;padding:0 9px;flex:none}
+details.skip>.in{padding:0 16px 6px;opacity:.78}
+details.blk>summary{display:flex;align-items:baseline;gap:10px}
+details.blk>summary h2{margin:0}
+details.blk>summary::after{margin-inline-start:auto;color:var(--mu);font-size:22px}
+.big{background:var(--rb);border-radius:14px;padding:20px 22px;margin:24px 0}
+.big h2{color:var(--gd)}
+.big p{margin:0 0 12px}
+.load{color:var(--mu);padding:40px 0;text-align:center}
+footer{border-top:1px solid var(--ln);color:var(--mu);font-size:14px;padding-block:20px 16px}
+footer p{margin:0 0 6px;max-width:60em}
+footer a{color:var(--ink)}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.38);z-index:20}
+.sheet{position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:21;width:min(400px,100%);overflow-y:auto;background:var(--bg);padding:16px 20px 40px;box-shadow:0 0 0 1px var(--ln),0 10px 40px rgb(0 0 0/.25)}
+.sheet .hrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet h2{font-size:26px;margin:0}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.radios{display:grid;gap:6px}
+.radios label,.chk{display:flex;gap:10px;align-items:center;min-height:46px;border:1px solid var(--ln);border-radius:10px;padding:0 12px;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--red)}
+input[type=date],input[type=time]{min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fsv{min-width:3.5em;text-align:center;font-variant-numeric:tabular-nums}
+#city{width:100%}
+@media(max-width:600px){.brand{font-size:22px}h2{font-size:26px}.seg{display:flex}.seg button{flex:1}.zm b{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap top">
+  <h1 class="brand">סידור תפילה</h1>
+  <label for="nus" hidden>נוסח</label>
+  <select id="nus" aria-label="נוסח">
+    <option value="ash">נוסח אשכנז</option>
+    <option value="sef">נוסח ספרד</option>
+    <option value="em">עדות המזרח</option>
+  </select>
+  <button class="btn" id="open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</button>
+</div>
+
+<section class="wrap today" aria-label="היום">
+  <div>
+    <p class="hd" id="hd">&nbsp;</p>
+    <p class="sub" id="sub">&nbsp;</p>
+    <ul class="chips" id="chips"></ul>
+    <div class="seg mode" role="group" aria-label="אופן התפילה">
+      <button type="button" data-m="yachid">ביחיד</button>
+      <button type="button" data-m="minyan">במניין</button>
+    </div>
+    <p class="ov" id="ov" hidden><span id="ovt"></span> <button type="button" class="linkb" id="ovback">חזרה לעכשיו</button></p>
+    <p class="ov" id="nowhint" hidden><span id="nowhintt"></span> <button type="button" class="linkb" id="nowgo">מעבר לתפילה של עכשיו</button></p>
+  </div>
+  <details class="zmd" id="zmd">
+    <summary><span id="capc"></span><span id="capn"></span></summary>
+    <div class="zin">
+      <div class="sky">
+        <div class="skyb" id="skyb" aria-hidden="true"></div>
+        <div class="pills" id="pills" aria-hidden="true"></div>
+        <div class="nowl" id="nowl" aria-hidden="true"></div>
+      </div>
+      <ul class="zm" id="zm"></ul>
+    </div>
+  </details>
+</section>
+
+<nav class="bar" aria-label="חלקי התפילה">
+  <div class="wrap">
+    <span class="barp" id="barp"></span>
+    <div class="toc" id="toc"></div>
+  </div>
+</nav>
+
+<main id="text"><p class="load">טוען את הסידור…</p></main>
+
+<footer class="wrap">
+  <p id="credit"></p>
+  <p>מנהגי ארץ ישראל. תפילות שבת ויום טוב, מוסף של חול המועד, סליחות ומגילות אינם כלולים בסידור הזה. נוסח קריאת התורה עצמה אינו מוצג.</p>
+  <p>מה שלא נאמר היום מקופל בתוך שורה מקווקוות, ואפשר לפתוח אותו.</p>
+</footer>
+
+<nav class="bnav" aria-label="תפילות">
+  <div class="in">
+    <button class="tab" type="button" data-p="shacharit"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v2M4.9 8.9l1.4 1.4M19.1 8.9l-1.4 1.4M3 18h18M7 18a5 5 0 0 1 10 0"/></svg></span>שחרית<small></small></button>
+    <button class="tab" type="button" data-p="mincha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>מנחה<small></small></button>
+    <button class="tab" type="button" data-p="arvit"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>ערבית<small></small></button>
+    <button class="tab" type="button" id="morebtn" aria-haspopup="dialog"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg></span>עוד<small></small></button>
+  </div>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="msheet" id="msheet" role="dialog" aria-modal="true" aria-labelledby="mth" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="mth">עוד בסידור</h2>
+  <div class="mlist">
+    <button class="mitem" type="button" data-p="shema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/></svg><div><b>קריאת שמע שעל המיטה</b><span>לפני השינה</span></div></button>
+    <button class="mitem" type="button" data-p="mazon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11a4 4 0 0 1 1-7.9h12A4 4 0 0 1 19 11v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/></svg><div><b>ברכת המזון</b><span>אחרי סעודה עם פת</span></div></button>
+    <button class="mitem" type="button" data-p="chatzot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><div><b>תיקון חצות</b><span>מחצות הלילה עד עלות השחר</span></div></button>
+  </div>
+  <hr class="msep">
+  <button class="mitem" type="button" id="mset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><div><b>הגדרות</b><span>נוסח, עיר, גודל הטקסט ומראה</span></div></button>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sth" hidden>
+  <div class="hrow"><h2 id="sth">הגדרות</h2><button class="btn" type="button" id="close">סגירה</button></div>
+  <fieldset><legend>נוסח</legend>
+    <div class="radios">
+      <label><input type="radio" name="nusr" id="nr-ash" value="ash">אשכנז</label>
+      <label><input type="radio" name="nusr" id="nr-sef" value="sef">ספרד</label>
+      <label><input type="radio" name="nusr" id="nr-em" value="em">עדות המזרח</label>
+    </div>
+  </fieldset>
+  <fieldset><legend><label for="city">עיר לחישוב הזמנים</label></legend>
+    <select id="city"></select>
+    <div class="locrow"><button class="btn" type="button" id="locbtn">שימוש במיקום שלי</button></div>
+    <p id="locmsg" aria-live="polite"></p>
+    <p class="fine">הזמנים משוערים לפי חישוב אסטרונומי, להתמצאות בלבד ולא להכרעה הלכתית.</p>
+  </fieldset>
+  <fieldset><legend>מראה</legend>
+    <div class="radios">
+      <label><input type="radio" name="theme" value="auto">אוטומטי: כהה מהשקיעה עד הנץ</label>
+      <label><input type="radio" name="theme" value="system">לפי הגדרת הטלפון</label>
+      <label><input type="radio" name="theme" value="light">תמיד בהיר</label>
+      <label><input type="radio" name="theme" value="dark">תמיד כהה</label>
+    </div>
+  </fieldset>
+  <fieldset id="wakef"><legend>מסך</legend>
+    <label class="chk"><input type="checkbox" id="wake">המסך לא נכבה בזמן התפילה</label>
+    <p class="fine">אחרי 20 דקות בלי מגע המסך חוזר להיכבות כרגיל, כדי לחסוך בסוללה.</p>
+  </fieldset>
+  <fieldset id="instf"><legend>התקנה בטלפון</legend>
+    <p class="fine" style="margin:0">אחרי ההתקנה הסידור נפתח כמו אפליקציה ועובד גם בלי אינטרנט.<br>אייפון: בספארי, כפתור השיתוף ואז "הוספה למסך הבית".<br>אנדרואיד: בכרום, התפריט (שלוש הנקודות) ואז "התקנת האפליקציה".</p>
+  </fieldset>
+  <fieldset><legend>תאריך ושעה</legend>
+    <div class="row"><input type="date" id="ddate" aria-label="תאריך"><input type="time" id="dtime" aria-label="שעה"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" type="button" id="dnow">עכשיו, לפי השעון</button></div>
+  </fieldset>
+  <fieldset><legend>גודל הטקסט</legend>
+    <div class="row"><button class="btn" type="button" id="fsm" aria-label="הקטנת הטקסט">א-</button><span class="fsv" id="fsv"></span><button class="btn" type="button" id="fsp" aria-label="הגדלת הטקסט">א+</button></div>
+  </fieldset>
+  <fieldset><legend>הלכות</legend>
+    <label class="chk"><input type="checkbox" id="notes">הצגת הלכות והערות בתוך התפילה</label>
+  </fieldset>
+  <p class="fine">ההגדרות נשמרות בדפדפן הזה בלבד.</p>
+</div>
+
+<script>/* Siddur calendar: Hebrew date, zmanim, daily flags, condition evaluator. */
+const SiddurCal = (() => {
+  const MONTHS = { 'Tishri': 1, 'Heshvan': 2, 'Kislev': 3, 'Tevet': 4, 'Shevat': 5, 'Adar I': 6, 'Adar': 7, 'Adar II': 7,
+    'Nisan': 8, 'Iyar': 9, 'Sivan': 10, 'Tamuz': 11, 'Av': 12, 'Elul': 13 };
+  const HE_MONTH = { 1: 'תשרי', 2: 'חשון', 3: 'כסלו', 4: 'טבת', 5: 'שבט', 6: 'אדר א׳', 7: 'אדר', 8: 'ניסן', 9: 'אייר', 10: 'סיון', 11: 'תמוז', 12: 'אב', 13: 'אלול' };
+  const HE_DOW = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+  const fmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+  // civil day = {y, m, d}; all calendar math at UTC noon
+  const toUTC = (c) => new Date(Date.UTC(c.y, c.m - 1, c.d, 12));
+  const addDays = (c, n) => { const t = toUTC(c); t.setUTCDate(t.getUTCDate() + n); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
+  const dowOf = (c) => toUTC(c).getUTCDay();
+  const civilOf = (date) => ({ y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() });
+
+  function heb(c) {
+    const parts = fmt.formatToParts(toUTC(c));
+    const g = (t) => parts.find((p) => p.type === t).value;
+    const mn = g('month');
+    const y = +g('year');
+    const leap = ((7 * y + 1) % 19) < 7;
+    return { y, m: MONTHS[mn], d: +g('day'), leap, adarName: mn };
+  }
+
+  function gem(n) { // gematria with gershayim
+    const ones = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'], tens = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ'], hund = ['', 'ק', 'ר', 'ש', 'ת'];
+    let s = ''; n = n % 1000;
+    while (n >= 400) { s += 'ת'; n -= 400; }
+    s += hund[Math.floor(n / 100)]; n %= 100;
+    if (n === 15) s += 'טו'; else if (n === 16) s += 'טז'; else { s += tens[Math.floor(n / 10)] + ones[n % 10]; }
+    return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
+  }
+  function hebLabel(h) {
+    const mname = h.m === 7 && h.leap ? 'אדר ב׳' : HE_MONTH[h.m];
+    return gem(h.d) + ' ' + mname + ' ' + gem(h.y);
+  }
+
+  // ---------- zmanim (NOAA / almanac algorithm) ----------
+  const RAD = Math.PI / 180;
+  function sunUT(c, lat, lng, zenith, rising) {
+    const start = Date.UTC(c.y, 0, 1), N = Math.floor((Date.UTC(c.y, c.m - 1, c.d) - start) / 864e5) + 1;
+    const lngHour = lng / 15, t = N + ((rising ? 6 : 18) - lngHour) / 24;
+    const M = 0.9856 * t - 3.289;
+    let L = M + 1.916 * Math.sin(M * RAD) + 0.020 * Math.sin(2 * M * RAD) + 282.634; L = ((L % 360) + 360) % 360;
+    let RA = Math.atan(0.91764 * Math.tan(L * RAD)) / RAD; RA = ((RA % 360) + 360) % 360;
+    RA += Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90; RA /= 15;
+    const sinDec = 0.39782 * Math.sin(L * RAD), cosDec = Math.cos(Math.asin(sinDec));
+    const cosH = (Math.cos(zenith * RAD) - sinDec * Math.sin(lat * RAD)) / (cosDec * Math.cos(lat * RAD));
+    if (cosH > 1 || cosH < -1) return null;
+    let H = rising ? 360 - Math.acos(cosH) / RAD : Math.acos(cosH) / RAD; H /= 15;
+    const T = H + RA - 0.06571 * t - 6.622;
+    const UT = (((T - lngHour) % 24) + 24) % 24;
+    return new Date(Date.UTC(c.y, c.m - 1, c.d) + UT * 3600e3);
+  }
+  const CITIES = {
+    jerusalem: { n: 'ירושלים', lat: 31.778, lng: 35.235, jlm: true },
+    telaviv: { n: 'תל אביב', lat: 32.08, lng: 34.78 },
+    haifa: { n: 'חיפה', lat: 32.79, lng: 34.99 },
+    beersheva: { n: 'באר שבע', lat: 31.25, lng: 34.79 },
+    bneibrak: { n: 'בני ברק', lat: 32.08, lng: 34.83 },
+    safed: { n: 'צפת', lat: 32.96, lng: 35.5 },
+    netanya: { n: 'נתניה', lat: 32.33, lng: 34.86 },
+    ashdod: { n: 'אשדוד', lat: 31.8, lng: 34.65 },
+    modiin: { n: 'מודיעין', lat: 31.9, lng: 35.01 },
+    eilat: { n: 'אילת', lat: 29.56, lng: 34.95 },
+  };
+  function zmanim(c, cityKey) {
+    const ct = CITIES[cityKey] || CITIES.jerusalem;
+    const sr = sunUT(c, ct.lat, ct.lng, 90.833, true), ss = sunUT(c, ct.lat, ct.lng, 90.833, false);
+    const dawn = sunUT(c, ct.lat, ct.lng, 106.1, true), tzeit = sunUT(c, ct.lat, ct.lng, 98.5, false);
+    const chatzot = new Date((sr.getTime() + ss.getTime()) / 2);
+    return { dawn, sunrise: sr, chatzot, minchaG: new Date(chatzot.getTime() + 30 * 60e3), sunset: ss, tzeit };
+  }
+
+  // ---------- which prayer / which Hebrew day ----------
+  // returns {prayer, civil (the civil day whose Hebrew daytime applies)}
+  function autoPrayer(now, cityKey) {
+    const c = civilOf(now), z = zmanim(c, cityKey), t = now.getTime();
+    if (t < z.dawn.getTime()) return 'arvit';
+    if (t < z.chatzot.getTime()) return 'shacharit';
+    if (t < z.sunset.getTime() + 15 * 60e3) return 'mincha';
+    return 'arvit';
+  }
+  // effective civil day for a prayer given "now" (civil day c, and whether now is before dawn / after sunset)
+  function effectiveDay(prayer, c, phase) {
+    // phase: 'night-early' (00:00..dawn), 'day', 'evening' (after sunset)
+    // bedtime shema and tikkun chatzot belong to tonight, like arvit; a meal after sunset belongs to the next day
+    if (prayer === 'arvit' || prayer === 'shema' || prayer === 'chatzot') return phase === 'night-early' ? c : addDays(c, 1);
+    if (prayer === 'mazon') return phase === 'evening' ? addDays(c, 1) : c;
+    if (prayer === 'shacharit') return phase === 'evening' ? addDays(c, 1) : c;
+    return c; // mincha
+  }
+  function phaseOf(now, cityKey) {
+    const c = civilOf(now), z = zmanim(c, cityKey), t = now.getTime();
+    if (t < z.dawn.getTime()) return 'night-early';
+    if (t >= z.sunset.getTime()) return 'evening';
+    return 'day';
+  }
+
+  // ---------- flags ----------
+  function chanukahDay(c) {
+    for (let k = 0; k < 8; k++) { const h = heb(addDays(c, -k)); if (h.m === 3 && h.d === 25) return k + 1; }
+    return 0;
+  }
+  function noTachDay(c, jlm) {
+    const h = heb(c), m = h.m, d = h.d, dow = dowOf(c);
+    if (dow === 6) return true;
+    if (d === 30 || (d === 1 && m !== 1)) return true;           // rosh chodesh
+    if (chanukahDay(c)) return true;
+    if ((m === 6 || m === 7) && (d === 14 || d === 15)) return true; // purim, shushan purim, purim katan
+    if (m === 8) return true;                                      // nisan
+    if (m === 9 && (d === 14 || d === 18)) return true;            // pesach sheni, lag baomer
+    if (m === 10 && d <= 12) return true;                          // sivan 1-12
+    if (m === 12 && (d === 9 || d === 15)) return true;            // tisha beav, tu beav
+    if (m === 5 && d === 15) return true;                          // tu bishvat
+    if (m === 13 && d === 29) return true;                         // erev rosh hashana
+    if (m === 1 && (d <= 2 || d >= 9)) return true;                // rosh hashana; erev yk .. end of tishrei
+    return false;
+  }
+  function fasts(c) {
+    const h = heb(c), m = h.m, d = h.d, dow = dowOf(c);
+    return {
+      gedalia: m === 1 && ((d === 3 && dow !== 6) || (d === 4 && dow === 0)),
+      tevet10: m === 4 && d === 10,
+      esther: m === 7 && ((d === 13 && dow !== 6) || (d === 11 && dow === 4)),
+      tammuz17: m === 11 && ((d === 17 && dow !== 6) || (d === 18 && dow === 0)),
+      av9: m === 12 && ((d === 9 && dow !== 6) || (d === 10 && dow === 0)),
+    };
+  }
+  const YT = { 1: [1, 2, 10, 15, 22], 8: [15, 21], 10: [6] };
+  function isYT(h) { return (YT[h.m] || []).includes(h.d); }
+
+  const NOTSUPPORTED = 'shabbat-yt';
+  // flags for a given prayer on effective civil day c
+  function flags(prayer, c, opts) {
+    const jlm = !!opts.jlm, mode = opts.mode || 'yachid';
+    const h = heb(c), m = h.m, d = h.d, dow = dowOf(c);
+    const F = {};
+    F.minyan = mode === 'minyan'; F.yachid = !F.minyan;
+    F.shacharit = prayer === 'shacharit'; F.mincha = prayer === 'mincha'; F.arvit = prayer === 'arvit';
+    for (let i = 0; i <= 6; i++) F['dow' + i] = dow === i;
+    F.shabbat = dow === 6; F.friday = dow === 5; F.monthu = dow === 1 || dow === 4;
+    const night = prayer === 'arvit' || prayer === 'shema' || prayer === 'chatzot';
+    F.motzash = night && dow === 0;
+    F.rc = (d === 30) || (d === 1 && m !== 1);
+    const ch = chanukahDay(c); F.chanukah = ch > 0; for (let i = 1; i <= 8; i++) F['chd' + i] = ch === i;
+    F.purim = m === 7 && d === (jlm ? 15 : 14);
+    Object.assign(F, fasts(c));
+    F.fast = F.gedalia || F.tevet10 || F.esther || F.tammuz17 || F.av9;
+    F.ayt = m === 1 && d <= 10;
+    F.afteryk = m === 1 && d === 11;
+    F.hr = m === 1 && d === 21;
+    F.chmP = m === 8 && d >= 16 && d <= 20;
+    F.chmS = m === 1 && d >= 16 && d <= 21;
+    F.chm = F.chmP || F.chmS;
+    F.yt = isYT(h);
+    F.mashiv = (m === 1 && d >= 23) || (m >= 2 && m <= 7) || (m === 8 && d < 15);
+    F.talumatar = (m === 2 && d >= 7) || (m >= 3 && m <= 7) || (m === 8 && d < 15);
+    let tach = !noTachDay(c, jlm);
+    if (prayer === 'mincha' && tach && noTachDay(addDays(c, 1), jlm)) tach = false;
+    F.tach = tach; F.notach = !tach;
+    F.am = ((F.ayt && d !== 9) || (F.fast && !F.av9 && !(F.esther && prayer === 'mincha'))) && !(F.friday && prayer === 'mincha') && !F.shabbat;
+    F.lamnatz = !(F.rc || F.chanukah || (m === 7 && (d === 14 || d === 15)) || (m === 8 && d === 14) || F.chm || F.av9 || (m === 1 && d === 9));
+    F.hallel = F.rc || F.chanukah || F.chm;
+    F.fullhallel = F.chanukah || F.chmS; F.halfhallel = !F.fullhallel;
+    F.torah = prayer === 'shacharit' ? (F.monthu || F.rc || F.chanukah || F.purim || F.fast || F.chm) : (prayer === 'mincha' ? F.fast : false);
+    F.ledavid = m === 13 || (m === 1 && d <= 21);
+    let omer = 0;
+    if (m === 8 && d >= 16) omer = d - 15; else if (m === 9) omer = 15 + d; else if (m === 10 && d <= 5) omer = 44 + d;
+    if (!night) omer = 0;
+    F.omerp = omer > 0; for (let i = 1; i <= 49; i++) F['omer' + i] = omer === i;
+    F.mourner = false; F.chul = false;
+    F.pesach = m === 8 && d >= 15 && d <= 21; F.shavuot = m === 10 && d === 6;
+    F.sukkot = m === 1 && d >= 15 && d <= 21; F.shmini = m === 1 && d === 22;
+    F.rh = m === 1 && d <= 2; F.yk = m === 1 && d === 10;
+    F.yvy = F.rc || F.chm || F.yt;                       // ya'aleh veyavo in birkat hamazon
+    F.zimun = false; F.sheva = false; F.forgot = false;  // shown folded, opened by the reader
+    for (let i = 0; i <= 6; i++) F['night' + i] = dow === i;
+    F.rachel = F.tach && !F.omerp && !F.ayt;             // tikkun rachel: not on days without tachanun, omer, ten days
+    F.nochatzot = F.shabbat || F.yt || F.chmP;
+    const extra = prayer === 'shema' || prayer === 'mazon' || prayer === 'chatzot';
+    return { F, h, dow, omer, chanukahDay: ch, notSupported: (F.shabbat || F.yt) && !extra };
+  }
+
+  // ---------- condition parser ----------
+  const cache = new Map();
+  function compile(expr) {
+    if (cache.has(expr)) return cache.get(expr);
+    const toks = expr.match(/[A-Za-z_][A-Za-z0-9_]*|[&|!()]/g) || [];
+    let i = 0;
+    const peek = () => toks[i], next = () => toks[i++];
+    function pOr() { let a = pAnd(); while (peek() === '|') { next(); const b = pAnd(), x = a; a = (F, u) => x(F, u) || b(F, u); } return a; }
+    function pAnd() { let a = pNot(); while (peek() === '&') { next(); const b = pNot(), x = a; a = (F, u) => x(F, u) && b(F, u); } return a; }
+    function pNot() { if (peek() === '!') { next(); const a = pNot(); return (F, u) => !a(F, u); } return pAtom(); }
+    function pAtom() {
+      const t = next();
+      if (t === '(') { const a = pOr(); next(); return a; }
+      return (F, u) => { if (!(t in F)) { if (u) u.add(t); return true; } return F[t]; };
+    }
+    const fn = toks.length ? pOr() : () => true;
+    cache.set(expr, fn);
+    return fn;
+  }
+  function evalCond(expr, F, unknown) { return !expr ? true : compile(expr)(F, unknown); }
+  // is the condition false only because of yachid mode?
+  function onlyMinyan(expr, F) {
+    if (!expr || !/minyan/.test(expr)) return false;
+    return compile(expr)(Object.assign({}, F, { minyan: true, yachid: false }));
+  }
+
+  // ---------- omer text (Edot HaMizrach style) ----------
+  const UNITS = ['', 'אחד', 'שנים', 'שלשה', 'ארבעה', 'חמשה', 'ששה', 'שבעה', 'שמונה', 'תשעה'];
+  function omerText(n) {
+    const days = (k) => {
+      if (k === 1) return 'יום אחד';
+      if (k === 2) return 'שני ימים';
+      if (k < 10) return UNITS[k] + ' ימים';
+      if (k === 10) return 'עשרה ימים';
+      if (k < 20) return (k === 12 ? 'שנים' : UNITS[k - 10]) + ' עשר יום';
+      const t = ['', '', 'עשרים', 'שלשים', 'ארבעים'][Math.floor(k / 10)], u = k % 10;
+      return (u ? UNITS[u] + ' ו' : '') + t + ' יום';
+    };
+    const w = Math.floor(n / 7), r = n % 7;
+    const weeks = ['', 'שבוע אחד', 'שני שבועות', 'שלשה שבועות', 'ארבעה שבועות', 'חמשה שבועות', 'ששה שבועות', 'שבעה שבועות'][w];
+    const rem = ['', 'ויום אחד', 'ושני ימים', 'ושלשה ימים', 'וארבעה ימים', 'וחמשה ימים', 'וששה ימים'][r];
+    let s = 'היום ' + days(n);
+    if (w) s += ', שהם ' + weeks + (r ? ' ' + rem : '');
+    return s + ', לעומר.';
+  }
+
+  return { heb, hebLabel, gem, addDays, dowOf, civilOf, zmanim, autoPrayer, phaseOf, effectiveDay, flags, evalCond, onlyMinyan, omerText, CITIES, HE_DOW, HE_MONTH };
+})();
+if (typeof module !== 'undefined') module.exports = SiddurCal;
+</script>
+<script>
+{
+const C = SiddurCal;
+const $ = (s) => document.querySelector(s);
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const NAMES = { shacharit: 'שחרית', mincha: 'מנחה', arvit: 'ערבית', shema: 'קריאת שמע שעל המיטה', mazon: 'ברכת המזון', chatzot: 'תיקון חצות' };
+const EXTRA = { shema: 1, mazon: 1, chatzot: 1 };
+const NIGHT = { arvit: 1, shema: 1, chatzot: 1 };
+let atNight = false;
+const WHY = { zimun: 'בזימון', sheva: 'בשבע ברכות', forgot: 'אם שכח' };
+const NUSN = { ash: 'אשכנז', sef: 'ספרד', em: 'עדות המזרח' };
+const ORD = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
+const SPECIAL = /(^|[^!A-Za-z0-9_])(chanukah|chd\d|purim|rc|fast|gedalia|tevet10|esther|tammuz17|av9|ayt|afteryk|hr|chmP|chmS|chm|omerp|omer\d+|ledavid|am|hallel|fullhallel|halfhallel|mashiv|talumatar|yvy|pesach|shavuot|sukkot|shmini|rh|yk|shabbat|yt|night\d)(?![A-Za-z0-9_])/;
+const LS = 'siddur.v1';
+const S = { nus: 'ash', city: 'jerusalem', mode: 'yachid', fs: 21, notes: false, loc: null, theme: 'auto', wake: true };
+const SHORT = { shema: 'שמע שעל המיטה', mazon: 'ברכת המזון', chatzot: 'תיקון חצות' };
+try { const v = JSON.parse(localStorage.getItem(LS) || '{}'); for (const k in S) if (k in v && typeof v[k] === typeof S[k]) S[k] = v[k]; } catch (e) {}
+if (!NUSN[S.nus]) S.nus = 'ash';
+if (!['auto', 'system', 'light', 'dark'].includes(S.theme)) S.theme = 'auto';
+// device location: kept as a pseudo-city so the zmanim code needs no change
+function setLoc(lat, lng) {
+  const km = (a, b, c, d) => 6371 * 2 * Math.asin(Math.sqrt(Math.sin((c - a) * Math.PI / 360) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin((d - b) * Math.PI / 360) ** 2));
+  let near = null, best = 1e9;
+  for (const k in C.CITIES) { if (k === 'gps') continue; const t = C.CITIES[k], dd = km(lat, lng, t.lat, t.lng); if (dd < best) { best = dd; near = t.n; } }
+  C.CITIES.gps = { n: best < 15 ? 'המיקום שלי (' + near + ')' : 'המיקום שלי', lat, lng, jlm: km(lat, lng, 31.778, 35.235) < 8 };
+  S.loc = { lat: +lat.toFixed(4), lng: +lng.toFixed(4) };
+}
+if (S.loc && typeof S.loc.lat === 'number') setLoc(S.loc.lat, S.loc.lng); else S.loc = null;
+if (!C.CITIES[S.city]) S.city = 'jerusalem';
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
+let override = null, manual = null, lastKey = '', token = 0, shown = null, hiddenAt = 0;
+const books = {};
+
+const pad = (n) => String(n).padStart(2, '0');
+const hm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const mins = (d) => d.getHours() * 60 + d.getMinutes();
+const civDate = (c) => new Date(c.y, c.m - 1, c.d).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
+const plain = (rs) => (rs || []).map((r) => r[0]).join('');
+const words = (s) => { const w = s.trim().split(/\s+/); return w.slice(0, 5).join(' ') + (w.length > 5 ? '…' : ''); };
+const now = () => override ? new Date(override.getTime()) : new Date();
+
+function ctx() {
+  const t = now(), civ = C.civilOf(t), z = C.zmanim(civ, S.city);
+  const auto = C.autoPrayer(t, S.city), prayer = manual || auto, phase = C.phaseOf(t, S.city);
+  const eff = C.effectiveDay(prayer, civ, phase), jlm = !!C.CITIES[S.city].jlm;
+  const r = C.flags(prayer, eff, { mode: S.mode, jlm });
+  return { t, civ, z, auto, prayer, phase, eff, jlm, r };
+}
+
+function chips(c) {
+  const F = c.r.F, p = c.prayer, L = [];
+  const m = (s) => L.push([s, 1]), a = (s) => L.push([s, 0]);
+  if (F.shabbat) m('שבת');
+  if (F.yt) m('יום טוב');
+  if (F.chanukah) m('חנוכה · נר ' + ORD[c.r.chanukahDay]);
+  if (F.purim) m('פורים');
+  if (F.rc) m('ראש חודש');
+  if (F.chm) m('חול המועד');
+  if (F.fast) m('תענית ציבור');
+  if (F.ayt) m('עשרת ימי תשובה');
+  if (c.r.omer) m('ספירת העומר · יום ' + c.r.omer);
+  if (p === 'mazon') {
+    a(F.tach ? 'על נהרות בבל' : 'שיר המעלות');
+    if (F.chanukah || F.purim) a('על הנסים');
+    if (F.shabbat) a('רצה');
+    if (F.yvy) a('יעלה ויבוא');
+    return L;
+  }
+  if (p === 'chatzot') { a(F.nochatzot ? 'אין אומרים תיקון חצות' : F.rachel ? 'תיקון רחל ותיקון לאה' : 'תיקון לאה בלבד'); return L; }
+  if (p === 'shema') { if (S.nus === 'em') a(F.tach && !F.motzash ? 'אומרים וידוי' : 'אין אומרים וידוי'); return L; }
+  if (F.shabbat || F.yt) return L;
+  if (F.chanukah || F.purim) a('על הנסים');
+  if (F.rc || F.chm) a('יעלה ויבוא');
+  if (F.fast) a('עננו');
+  if (p === 'shacharit' && F.hallel) a(F.fullhallel ? 'הלל שלם' : 'חצי הלל');
+  a(F.mashiv ? 'משיב הרוח' : 'מוריד הטל');
+  a(F.talumatar ? 'ותן טל ומטר' : 'ותן ברכה');
+  if (p !== 'arvit') a(F.tach ? 'אומרים תחנון' : 'אין אומרים תחנון');
+  if (p !== 'arvit' && F.am) a('אבינו מלכנו');
+  if (F.ledavid) a('לדוד ה׳ אורי');
+  if (p === 'shacharit' && F.torah) a('קריאת התורה');
+  return L;
+}
+
+function renderToday(c) {
+  $('#hd').textContent = C.hebLabel(c.r.h);
+  const dn = C.HE_DOW[c.r.dow];
+  $('#sub').textContent = NIGHT[c.prayer] ? 'ליל ' + dn + ' · ערב ' + civDate(C.addDays(c.eff, -1)) + ' · ' + NAMES[c.prayer] : 'יום ' + dn + ' · ' + civDate(c.eff) + ' · ' + NAMES[c.prayer];
+  const ul = $('#chips'); ul.textContent = '';
+  for (const [s, mm] of chips(c)) ul.append(el('li', mm ? 'm' : '', s));
+  $('#ov').hidden = !override;
+  if (override) $('#ovt').textContent = 'מוצג לפי ' + civDate(c.civ) + ' בשעה ' + hm(c.t) + '.';
+  $('#capc').textContent = 'זמני היום · ' + C.CITIES[S.city].n;
+  $('#capn').textContent = '';
+  $('#capn').append((override ? 'השעה המוצגת ' : 'עכשיו '), el('b', '', hm(c.t)));
+  applyTheme();
+  const z = c.z, P = (d) => (mins(d) / 1440 * 100).toFixed(2) + '%';
+  const N = '#1d2444', D = '#9ccbec';
+  const st = [[N, '0%'], [N, P(z.dawn)], ['#e3a07c', P(z.sunrise)], [D, (mins(z.sunrise) / 14.4 + 4).toFixed(2) + '%'], ['#bfe0f5', P(z.chatzot)], [D, (mins(z.sunset) / 14.4 - 4).toFixed(2) + '%'], ['#e58b62', P(z.sunset)], ['#2c3160', P(z.tzeit)], [N, '100%']];
+  $('#skyb').style.background = 'linear-gradient(to left,' + st.map((s) => s.join(' ')).join(',') + ')';
+  const pills = $('#pills'); pills.textContent = '';
+  const win = [['arvit', 0, mins(z.dawn)], ['shacharit', mins(z.dawn), mins(z.chatzot)], ['mincha', mins(z.minchaG), mins(z.sunset)], ['arvit', mins(z.tzeit), 1440]];
+  for (const [p, a0, a1] of win) {
+    const m = mins(c.t), cur = p === c.prayer && (p !== 'arvit' || (m >= a0 && m < a1) || (a0 > 0 && m >= mins(z.dawn)));
+    const b = el('span', 'pill' + (cur ? ' cur' : ''), NAMES[p]);
+    b.style.insetInlineStart = 'calc(' + (a0 / 14.4) + '% + 1px)';
+    b.style.width = 'calc(' + ((a1 - a0) / 14.4) + '% - 2px)';
+    pills.append(b);
+  }
+  $('#nowl').style.insetInlineStart = (mins(c.t) / 14.4) + '%';
+  const zm = $('#zm'); zm.textContent = '';
+  for (const [n, d] of [['עלות השחר', z.dawn], ['הנץ החמה', z.sunrise], ['חצות היום', z.chatzot], ['שקיעה', z.sunset], ['צאת הכוכבים', z.tzeit]]) {
+    const li = el('li'); li.append(el('span', '', n), el('b', '', hm(d))); zm.append(li);
+  }
+}
+
+function renderBar(c) {
+  const hint = { shacharit: 'מ־' + hm(c.z.dawn), mincha: 'מ־' + hm(c.z.minchaG), arvit: 'מ־' + hm(c.z.tzeit) };
+  for (const b of document.querySelectorAll('.tab[data-p]')) {
+    const p = b.dataset.p, sm = b.querySelector('small');
+    b.setAttribute('aria-pressed', String(p === c.prayer));
+    sm.textContent = p === c.auto ? 'עכשיו' : hint[p];
+    sm.className = p === c.auto ? 'now' : '';
+  }
+  const mb = $('#morebtn'), ex = !!EXTRA[c.prayer];
+  mb.setAttribute('aria-pressed', String(ex));
+  mb.querySelector('small').textContent = ex ? SHORT[c.prayer] : '';
+  for (const b of document.querySelectorAll('.mitem[data-p]')) b.setAttribute('aria-pressed', String(b.dataset.p === c.prayer));
+  $('#barp').textContent = NAMES[c.prayer];
+  for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.m === S.mode));
+  $('.mode').hidden = !!EXTRA[c.prayer];
+  $('#nus').value = S.nus;
+  const sh = !override && c.auto !== c.prayer;
+  $('#nowhint').hidden = !sh;
+  if (sh) $('#nowhintt').textContent = 'עכשיו זמן ' + NAMES[c.auto] + '.';
+}
+
+function runs(node, rs) {
+  for (const [s, f] of rs || []) {
+    if (!f) { node.append(s); continue; }
+    node.append(el('span', [(f & 1) && 'b', (f & 2) && 'sm', (f & 4) && 'bg'].filter(Boolean).join(' '), s));
+  }
+}
+function firstWords(items) {
+  for (const it of items) {
+    if (it.x && !it.k) return words(plain(it.x));
+    if (it.i) return words(it.i.map((s) => plain(s.x)).join(' '));
+    if (it.g) { const w = firstWords(it.g); if (w) return w; }
+  }
+  for (const it of items) if (it.x && it.k !== 'n') return words(plain(it.x));
+  return '';
+}
+function renderItems(items, parent, F, all) {
+  for (const it of items) {
+    if (it.g) {
+      const ok = all || C.evalCond(it.c, F);
+      if (ok) {
+        if (!all && it.c && SPECIAL.test(it.c)) {
+          const w = el('div', 'add'), lab = el('p', 'lab');
+          lab.append(el('span', 'tag', 'היום'));
+          if (it.s) runs(lab, it.s); else if (it.a) lab.append(it.a);
+          w.append(lab); renderItems(it.g, w, F, all); parent.append(w);
+        } else {
+          if (it.s) { const r = el('p', 'r'); runs(r, it.s); parent.append(r); }
+          renderItems(it.g, parent, F, all);
+        }
+      } else if (!it.h) {
+        const d = el('details', 'skip'), sm = el('summary');
+        sm.append(el('span', '', it.s ? plain(it.s) : (it.a || firstWords(it.g))), el('span', 'why', WHY[it.c] || (C.onlyMinyan(it.c, F) ? 'במניין בלבד' : (atNight ? 'לא נאמר הלילה' : 'לא נאמר היום'))));
+        const inn = el('div', 'in');
+        d.append(sm, inn);
+        d.addEventListener('toggle', () => { if (d.open && !inn.childNodes.length) renderItems(it.g, inn, F, true); });
+        parent.append(d);
+      }
+      continue;
+    }
+    if (it.i) {
+      const p = el('p', 't');
+      it.i.forEach((sg, k) => {
+        const sp = el('span');
+        if (sg.c && !all) sp.className = C.evalCond(sg.c, F) ? (SPECIAL.test(sg.c) ? 'on' : '') : 'off';
+        if (sg.s) { const r = el('span', 'ri'); runs(r, sg.s); sp.append(r, ' '); }
+        runs(sp, sg.x);
+        if (k) p.append(' ');
+        p.append(sp);
+      });
+      parent.append(p);
+      continue;
+    }
+    if (it.k === 'n' && !S.notes) continue;
+    if (!all && it.c && !C.evalCond(it.c, F)) continue;
+    const n = it.k === 'r' ? el('p', 'r') : it.k === 'n' ? el('p', 'n') : it.k === 'i' ? el('div', 'info') : it.k === 'h' ? el('h3') : el('p', 't');
+    runs(n, it.x);
+    parent.append(n);
+  }
+}
+
+function nextWeekday(c) {
+  for (let k = 1; k < 12; k++) {
+    const d = C.addDays(c.eff, k);
+    if (!C.flags(c.prayer, d, { mode: S.mode, jlm: c.jlm }).notSupported) return d;
+  }
+  return C.addDays(c.eff, 1);
+}
+function showDay(prayer, d) {
+  const base = prayer === 'arvit' ? C.addDays(d, -1) : d;
+  const hh = prayer === 'shacharit' ? [8, 30] : prayer === 'mincha' ? [14, 30] : [21, 0];
+  override = new Date(base.y, base.m - 1, base.d, hh[0], hh[1]); manual = prayer; renderAll(true);
+}
+
+async function load(n) {
+  if (books[n]) return books[n];
+  const r = await fetch('siddur-' + n + '.json');
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  let txt;
+  if (r.body && r.body.getReader) {
+    const rd = r.body.getReader(), dec = new TextDecoder(); let got = 0; txt = '';
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      got += value.length; txt += dec.decode(value, { stream: true });
+      const l = $('#text .load'); if (l) l.textContent = 'טוען את נוסח ' + NUSN[n] + '… ' + Math.round(got / 1024) + ' ק״ב';
+    }
+    txt += dec.decode();
+  } else txt = await r.text();
+  return (books[n] = JSON.parse(txt));
+}
+
+async function renderText(c) {
+  const my = ++token, main = $('#text'), toc = $('#toc');
+  if (!books[S.nus]) { main.textContent = ''; main.append(el('p', 'load', 'טוען את נוסח ' + NUSN[S.nus] + '…')); toc.textContent = ''; }
+  let book;
+  try { book = await load(S.nus); } catch (e) {
+    if (my !== token) return;
+    main.textContent = ''; const b = el('div', 'big'); b.append(el('h2', '', 'הסידור לא נטען'), el('p', '', 'לא הצלחנו לטעון את קובץ הנוסח. בדקו את החיבור ונסו לרענן את הדף.')); main.append(b); return;
+  }
+  if (my !== token) return;
+  const credit = $('#credit'); credit.textContent = 'נוסח ' + NUSN[S.nus] + ' מתוך ספריא (';
+  const a = el('a', '', 'Sefaria.org'); a.href = 'https://www.sefaria.org'; credit.append(a, '): ' + book.sources.map((s) => s.book + ', ' + s.version + ' (' + s.license + ')').join('; ') + '.');
+  main.textContent = ''; toc.textContent = '';
+  const F = c.r.F; atNight = !!NIGHT[c.prayer];
+  if (c.r.notSupported) {
+    const b = el('div', 'big');
+    b.append(el('h2', '', F.shabbat ? 'שבת שלום' : 'חג שמח'), el('p', '', 'תפילות שבת ויום טוב אינן כלולות בסידור הזה. אפשר לעיין בתפילת ' + NAMES[c.prayer] + ' של יום החול הבא.'));
+    const nd = nextWeekday(c), btn = el('button', 'btn', 'תפילת ' + NAMES[c.prayer] + ' ליום ' + C.HE_DOW[C.dowOf(nd)] + ', ' + C.hebLabel(C.heb(nd)));
+    btn.type = 'button'; btn.addEventListener('click', () => showDay(c.prayer, nd));
+    b.append(btn); main.append(b); return;
+  }
+  if (c.prayer === 'chatzot' && !F.nochatzot) {
+    const ev = C.addDays(c.eff, -1), z1 = C.zmanim(ev, S.city), z2 = C.zmanim(c.eff, S.city);
+    main.append(el('div', 'info', 'זמן תיקון חצות: מחצות הלילה, בערך ' + hm(new Date(z1.chatzot.getTime() + 12 * 3600e3)) + ', עד עלות השחר, בערך ' + hm(z2.dawn) + ' (זמנים משוערים).'));
+  }
+  if (F.chm && c.prayer === 'shacharit') main.append(el('div', 'info', 'בחול המועד מתפללים גם מוסף. נוסח מוסף לחול המועד אינו כלול בסידור הזה.'));
+  const blocks = book.prayers[c.prayer];
+  blocks.forEach((b, i) => {
+    if (!C.evalCond(b.c, F)) return;
+    if (!b.t) { renderItems(b.items, main, F); return; }
+    const id = 'sec-' + c.prayer + '-' + i;
+    const h = el('h2', '', b.t);
+    if (b.c && SPECIAL.test(b.c)) h.prepend(el('span', 'tag', 'היום'));
+    let sec;
+    if (b.x) { sec = el('details', 'blk'); const sm = el('summary'); sm.append(h); sec.append(sm); }
+    else { sec = el('section', 'blk'); sec.append(h); }
+    sec.id = id;
+    renderItems(b.items, sec, F);
+    main.append(sec);
+    const tb = el('button', '', b.t); tb.type = 'button';
+    tb.addEventListener('click', () => { if (sec.tagName === 'DETAILS') sec.open = true; sec.scrollIntoView(); });
+    toc.append(tb);
+  });
+  if (c.r.omer && S.nus === 'em') {
+    const sec = el('section', 'blk'); sec.id = 'sec-omer';
+    const h = el('h2', '', 'ספירת העומר'); h.prepend(el('span', 'tag', 'היום'));
+    sec.append(h, el('p', 'r', 'סופרים בעמידה, אחרי צאת הכוכבים:'), el('p', 't', 'בָּרוּךְ אַתָּה יְהֹוָה אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ עַל סְפִירַת הָעֹמֶר.'), el('p', 't', C.omerText(c.r.omer)));
+    main.append(sec);
+    const tb = el('button', '', 'ספירת העומר'); tb.type = 'button'; tb.addEventListener('click', () => sec.scrollIntoView()); toc.append(tb);
+  }
+}
+
+function renderAll(force) {
+  const c = ctx();
+  renderToday(c); renderBar(c);
+  const key = [S.nus, c.prayer, c.eff.y, c.eff.m, c.eff.d, S.mode, S.notes, S.city].join('|');
+  if (force || key !== lastKey) { lastKey = key; shown = c.prayer; renderText(c); }
+}
+function pick(p) { manual = p === ctx().auto && !override ? null : p; renderAll(); window.scrollTo({ top: 0 }); }
+
+for (const b of document.querySelectorAll('.tab[data-p]')) b.addEventListener('click', () => pick(b.dataset.p));
+for (const b of document.querySelectorAll('.mitem[data-p]')) b.addEventListener('click', () => { closeDlg(); pick(b.dataset.p); });
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => { S.mode = b.dataset.m; save(); renderAll(); });
+const setNus = (n) => { S.nus = n; save(); for (const r of document.querySelectorAll('[name=nusr]')) r.checked = r.value === n; renderAll(); };
+$('#nus').addEventListener('change', (e) => setNus(e.target.value));
+for (const r of document.querySelectorAll('[name=nusr]')) r.addEventListener('change', () => setNus(r.value));
+const back = () => { override = null; manual = null; renderAll(); };
+$('#ovback').addEventListener('click', back);
+
+const city = $('#city');
+function fillCities() {
+  city.textContent = '';
+  for (const k in C.CITIES) { const o = el('option', '', C.CITIES[k].n); o.value = k; city.append(o); }
+  city.value = S.city;
+}
+fillCities();
+city.addEventListener('change', () => { S.city = city.value; save(); renderAll(); });
+const locmsg = $('#locmsg'), locbtn = $('#locbtn');
+const inIsrael = (l) => l.lat > 29.4 && l.lat < 33.4 && l.lng > 34.2 && l.lng < 35.95;
+function locNote() {
+  if (S.city !== 'gps' || !S.loc) { locmsg.textContent = ''; locmsg.className = ''; return; }
+  locmsg.className = '';
+  locmsg.textContent = 'הזמנים מחושבים לפי המיקום של הטלפון.' + (inIsrael(S.loc) ? '' : ' שימו לב: הסידור בנוי לפי מנהג ארץ ישראל.');
+}
+function getLoc(quiet) {
+  if (!navigator.geolocation) { if (!quiet) { locmsg.className = 'err'; locmsg.textContent = 'הדפדפן הזה לא מאפשר שימוש במיקום.'; } return; }
+  if (!quiet) { locbtn.disabled = true; locmsg.className = ''; locmsg.textContent = 'מאתר מיקום…'; }
+  navigator.geolocation.getCurrentPosition((pos) => {
+    locbtn.disabled = false;
+    setLoc(pos.coords.latitude, pos.coords.longitude); S.city = 'gps'; save(); fillCities(); locNote(); renderAll();
+  }, (err) => {
+    locbtn.disabled = false;
+    if (quiet) return;
+    locmsg.className = 'err';
+    locmsg.textContent = err.code === 1 ? 'לא ניתנה הרשאה למיקום. אפשר לאשר אותה בהגדרות הדפדפן או לבחור עיר מהרשימה.' : 'לא הצלחנו לאתר את המיקום. נסו שוב, או בחרו עיר מהרשימה.';
+  }, { enableHighAccuracy: false, timeout: 15000, maximumAge: quiet ? 6 * 3600e3 : 600e3 });
+}
+locbtn.addEventListener('click', () => getLoc(false));
+// on open, refresh the location silently, only if permission was already given
+if (S.city === 'gps' && navigator.permissions && navigator.permissions.query) {
+  navigator.permissions.query({ name: 'geolocation' }).then((r) => { if (r.state === 'granted') getLoc(true); }).catch(() => {});
+}
+const fsApply = () => { document.documentElement.style.setProperty('--fs', S.fs + 'px'); $('#fsv').textContent = S.fs + 'px'; };
+$('#fsm').addEventListener('click', () => { S.fs = Math.max(16, S.fs - 2); save(); fsApply(); });
+$('#fsp').addEventListener('click', () => { S.fs = Math.min(36, S.fs + 2); save(); fsApply(); });
+$('#notes').addEventListener('change', (e) => { S.notes = e.target.checked; save(); renderAll(); });
+const dd = $('#ddate'), dt = $('#dtime');
+const applyDT = () => {
+  if (!dd.value) return;
+  const [y, m, d] = dd.value.split('-').map(Number), [hh, mi] = (dt.value || '12:00').split(':').map(Number);
+  override = new Date(y, m - 1, d, hh || 0, mi || 0); manual = null; renderAll();
+};
+dd.addEventListener('change', applyDT); dt.addEventListener('change', applyDT);
+$('#dnow').addEventListener('click', () => { back(); fillDT(); });
+function fillDT() { const t = now(); dd.value = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); dt.value = hm(t); }
+
+const sheet = $('#sheet'), msheet = $('#msheet'), scrim = $('#scrim');
+let dlg = null, dlgFrom = null;
+function openDlg(d, from, focus) { if (dlg) closeDlg(true); dlg = d; dlgFrom = from; d.hidden = false; scrim.hidden = false; if (from) from.setAttribute('aria-expanded', 'true'); (focus || d.querySelector('button')).focus(); }
+function closeDlg(quiet) {
+  if (!dlg) return;
+  dlg.hidden = true; scrim.hidden = true;
+  if (dlgFrom) { dlgFrom.setAttribute('aria-expanded', 'false'); if (!quiet) dlgFrom.focus(); }
+  dlg = null; dlgFrom = null;
+}
+function openSheet(from) {
+  for (const r of document.querySelectorAll('[name=nusr]')) r.checked = r.value === S.nus;
+  for (const r of document.querySelectorAll('[name=theme]')) r.checked = r.value === S.theme;
+  city.value = S.city; $('#notes').checked = S.notes; $('#wake').checked = S.wake; fillDT(); fsApply(); locNote();
+  $('#instf').hidden = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  $('#wakef').hidden = !('wakeLock' in navigator) || wlNo;
+  openDlg(sheet, from, $('#close'));
+}
+$('#open').addEventListener('click', () => openSheet($('#open')));
+$('#close').addEventListener('click', () => closeDlg());
+$('#morebtn').addEventListener('click', () => openDlg(msheet, $('#morebtn')));
+$('#mset').addEventListener('click', () => { closeDlg(true); openSheet($('#morebtn')); });
+scrim.addEventListener('click', () => closeDlg());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg) closeDlg(); });
+// trap focus inside the open dialog
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || !dlg) return;
+  const f = [...dlg.querySelectorAll('button,select,input')].filter((x) => !x.disabled && x.offsetParent !== null);
+  if (!f.length) return;
+  const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+  else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+});
+
+// colours: night palette from sunset to sunrise by the real clock, unless the reader chose otherwise
+function applyTheme() {
+  let t = S.theme;
+  if (t === 'auto') { const n = new Date(), z = C.zmanim(C.civilOf(n), S.city); t = n >= z.sunset || n < z.sunrise ? 'dark' : 'light'; }
+  const root = document.documentElement;
+  if (t === 'system') delete root.dataset.theme; else if (root.dataset.theme !== t) root.dataset.theme = t;
+  try { localStorage.setItem('siddur.theme', t); } catch (e) {}
+  $('#tcl').content = t === 'dark' ? '#14110e' : '#ffffff';
+  $('#tcd').content = t === 'light' ? '#ffffff' : '#14110e';
+}
+for (const r of document.querySelectorAll('[name=theme]')) r.addEventListener('change', () => { S.theme = r.value; save(); applyTheme(); });
+
+// keep the screen on while praying; let it sleep after 20 minutes without a touch
+let wl = null, wlP = null, wlNo = false, lastAct = Date.now();
+function wake() {
+  if (!S.wake || wl || wlP || wlNo || document.hidden || !('wakeLock' in navigator)) return;
+  wlP = navigator.wakeLock.request('screen')
+    .then((w) => { if (!S.wake) { w.release(); return; } wl = w; w.addEventListener('release', () => { if (wl === w) wl = null; }); })
+    .catch((e) => { if (e && e.name === 'NotAllowedError' && window.top !== window) wlNo = true; })
+    .finally(() => { wlP = null; });
+}
+function unwake() { if (wl) { const w = wl; wl = null; w.release().catch(() => {}); } }
+const act = () => { lastAct = Date.now(); if (!wl) wake(); };
+for (const ev of ['pointerdown', 'keydown', 'scroll']) addEventListener(ev, act, { passive: true });
+$('#wake').addEventListener('change', (e) => { S.wake = e.target.checked; save(); if (S.wake) wake(); else unwake(); });
+wake();
+
+fsApply();
+if (matchMedia('(min-width:760px)').matches) $('#zmd').open = true;
+renderAll(true);
+// the clock only moves the header; the prayer text changes only when the reader acts
+function tick() {
+  if (wl && Date.now() - lastAct > 20 * 60e3) unwake();
+  if (override) { applyTheme(); return; }
+  if (!manual && shown && C.autoPrayer(new Date(), S.city) !== shown) manual = shown;
+  const c = ctx(); renderToday(c); renderBar(c);
+}
+setInterval(tick, 30000);
+if (window.top === window && 'serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.href)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  lastAct = Date.now(); wake();
+  if (!override && hiddenAt && Date.now() - hiddenAt > 20 * 60e3) { manual = null; renderAll(); } else tick();
+});
+$('#nowgo').addEventListener('click', () => { manual = null; renderAll(); window.scrollTo({ top: 0 }); });
+}
+</script>
+</body>
+</html>
