@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>סידור תפילה</title>
+<meta name="description" content="סידור תפילה ליחיד ולמניין, בנוסח אשכנז, ספרד ועדות המזרח, לפי התאריך והשעה. לעילוי נשמת ליאורה קרן ז&quot;ל, אברהם קרקוקלי - בן נעימה ז&quot;ל, ג'ורג'יה קרקוקלי - בת חנינה ז&quot;ל.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="סידור תפילה">
+<meta property="og:description" content="סידור תפילה ליחיד ולמניין, בנוסח אשכנז, ספרד ועדות המזרח, לפי התאריך והשעה. לעילוי נשמת ליאורה קרן ז&quot;ל, אברהם קרקוקלי - בן נעימה ז&quot;ל, ג'ורג'יה קרקוקלי - בת חנינה ז&quot;ל.">
+<meta property="og:url" content="https://ykno1.github.io/siddur/">
+<meta property="og:image" content="https://ykno1.github.io/siddur/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -156,6 +162,36 @@ input[type=date],input[type=time]{min-height:44px;border:1px solid var(--ln);bor
 #city{width:100%}
 @media(max-width:600px){.brand{font-size:22px}h2{font-size:26px}.seg{display:flex}.seg button{flex:1}.zm b{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* dedication and install, the same as in תהילים מבואר */
+.dedl{margin-block:0 4px;font-size:15px;line-height:1.5;color:var(--mu)}
+.dedl b{color:var(--gd);font-weight:700}
+.dedw{margin-block:28px 12px}
+.ded{max-width:560px;margin-inline:auto;background:var(--sf);border:1px solid var(--ln);border-top:3px solid var(--gd);border-radius:12px;padding:16px 18px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.ded .lbl{font-size:15px;color:var(--gd);font-weight:700}
+.ded .names{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:20px;line-height:1.5;color:var(--ink)}
+.ded .tn{font-family:"Frank Ruhl Libre",serif;color:var(--mu);font-size:16px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;justify-content:center}
+.btn.pri:hover{background:var(--ink);opacity:.9}
+.instw{margin-block:6px 2px}
+.instcard{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;padding:16px;border:2px solid var(--gd);border-radius:14px;background:var(--rb)}
+.instcard img{border-radius:14px;display:block}
+.instcard b{display:block;font-family:"Frank Ruhl Libre",serif;font-size:21px;line-height:1.3}
+.instcard span{display:block;font-size:15px;color:var(--mu);line-height:1.5}
+.instcard .btn{grid-column:1/-1;width:100%;font-size:18px}
+.ipage{width:100%;inset-inline-start:0}
+.ipage .in{max-width:640px;margin-inline:auto}
+.ipage h2{font-family:"Frank Ruhl Libre",serif;line-height:1.3}
+.ipage h3{font-family:"Frank Ruhl Libre",serif;font-size:21px;margin:26px 0 4px}
+.ibox{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin-block:14px}
+.ibox .lbl{display:block;font-size:15px;color:var(--gd);font-weight:700}
+.ibox p{margin:6px 0}
+.steps{margin:8px 0 0;padding-inline-start:22px}
+.steps li{margin-bottom:8px}
+.ione{text-align:center;margin:22px 0}
+.ione .btn{min-height:52px;font-size:18px;padding-inline:24px}
+.iurl{font-size:16px;background:var(--sf);border:1px dashed var(--ln);border-radius:10px;padding:8px 12px;text-align:center;overflow-wrap:anywhere}
+.irow{display:flex;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
@@ -169,6 +205,13 @@ input[type=date],input[type=time]{min-height:44px;border:1px solid var(--ln);bor
   </select>
   <button class="btn" id="open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</button>
 </div>
+
+<p class="wrap dedl" translate="no"><b>לעילוי נשמת</b> ליאורה קרן ז"ל, אברהם קרקוקלי - בן נעימה ז"ל, ג'ורג'יה קרקוקלי - בת חנינה ז"ל</p>
+<section class="wrap instw" id="instc" aria-label="התקנת האפליקציה" hidden>
+  <div class="instcard"><img src="icon-192.png" alt="" width="64" height="64">
+    <div><b>התקינו את האפליקציה</b><span>סמל במסך הבית שנפתח במסך מלא ועובד גם בלי אינטרנט. בלי חנות אפליקציות ובלי הרשמה.</span></div>
+    <button class="btn pri" type="button" id="ibtn">להתקנה ←</button></div>
+</section>
 
 <section class="wrap today" aria-label="היום">
   <div>
@@ -204,7 +247,11 @@ input[type=date],input[type=time]{min-height:44px;border:1px solid var(--ln);bor
 
 <main id="text"><p class="load">טוען את הסידור…</p></main>
 
+<section class="wrap dedw" aria-label="הקדשה"><div class="ded"><span class="lbl">לעילוי נשמת</span>
+  <div class="names" translate="no">ליאורה קרן ז"ל<br>אברהם קרקוקלי - בן נעימה ז"ל<br>ג'ורג'יה קרקוקלי - בת חנינה ז"ל</div><span class="tn" translate="no">ת.נ.צ.ב.ה.</span></div></section>
+
 <footer class="wrap">
+  <p id="instlink"><a href="#install">התקנת האפליקציה בטלפון</a></p>
   <p id="credit"></p>
   <p>מנהגי ארץ ישראל. תפילות שבת ויום טוב, מוסף של חול המועד, סליחות ומגילות אינם כלולים בסידור הזה. נוסח קריאת התורה עצמה אינו מוצג.</p>
   <p>מה שלא נאמר היום מקופל בתוך שורה מקווקוות, ואפשר לפתוח אותו.</p>
@@ -230,6 +277,12 @@ input[type=date],input[type=time]{min-height:44px;border:1px solid var(--ln);bor
   </div>
   <hr class="msep">
   <button class="mitem" type="button" id="mset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><div><b>הגדרות</b><span>נוסח, עיר, גודל הטקסט ומראה</span></div></button>
+</div>
+<div class="sheet ipage" id="ipage" role="dialog" aria-modal="true" aria-labelledby="ith" hidden>
+  <div class="in">
+    <div class="hrow"><h2 id="ith">התקנת הסידור בטלפון</h2><button class="btn" type="button" id="iclose">סגירה</button></div>
+    <div id="ibody"></div>
+  </div>
 </div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sth" hidden>
   <div class="hrow"><h2 id="sth">הגדרות</h2><button class="btn" type="button" id="close">סגירה</button></div>
@@ -259,7 +312,8 @@ input[type=date],input[type=time]{min-height:44px;border:1px solid var(--ln);bor
     <p class="fine">אחרי 20 דקות בלי מגע המסך חוזר להיכבות כרגיל, כדי לחסוך בסוללה.</p>
   </fieldset>
   <fieldset id="instf"><legend>התקנה בטלפון</legend>
-    <p class="fine" style="margin:0">אחרי ההתקנה הסידור נפתח כמו אפליקציה ועובד גם בלי אינטרנט.<br>אייפון: בספארי, כפתור השיתוף ואז "הוספה למסך הבית".<br>אנדרואיד: בכרום, התפריט (שלוש הנקודות) ואז "התקנת האפליקציה".</p>
+    <p class="fine" style="margin:0 0 10px">אחרי ההתקנה הסידור נפתח כמו אפליקציה, במסך מלא, ועובד גם בלי אינטרנט.</p>
+    <a class="btn" href="#install">איך מתקינים</a>
   </fieldset>
   <fieldset><legend>תאריך ושעה</legend>
     <div class="row"><input type="date" id="ddate" aria-label="תאריך"><input type="time" id="dtime" aria-label="שעה"></div>
@@ -871,11 +925,11 @@ $('#close').addEventListener('click', () => closeDlg());
 $('#morebtn').addEventListener('click', () => openDlg(msheet, $('#morebtn')));
 $('#mset').addEventListener('click', () => { closeDlg(true); openSheet($('#morebtn')); });
 scrim.addEventListener('click', () => closeDlg());
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg) closeDlg(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg) { if (dlg === ipage) closeInstall(); else closeDlg(); } });
 // trap focus inside the open dialog
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Tab' || !dlg) return;
-  const f = [...dlg.querySelectorAll('button,select,input')].filter((x) => !x.disabled && x.offsetParent !== null);
+  const f = [...dlg.querySelectorAll('button,select,input,a[href]')].filter((x) => !x.disabled && x.offsetParent !== null);
   if (!f.length) return;
   const a = f[0], z = f[f.length - 1];
   if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
@@ -909,6 +963,88 @@ for (const ev of ['pointerdown', 'keydown', 'scroll']) addEventListener(ev, act,
 $('#wake').addEventListener('change', (e) => { S.wake = e.target.checked; save(); if (S.wake) wake(); else unwake(); });
 wake();
 
+// ---- install on the phone, the same way as in תהילים מבואר
+// the install link always points at the real site; inside an embedded preview the page only links out to it
+const SITE = 'https://ykno1.github.io/siddur/';
+const isTop = window.top === window;
+const INSTALL_URL = (isTop && location.protocol === 'https:' ? location.origin + location.pathname.replace(/index\.html$/, '') : SITE) + '?install';
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isMobile = () => isIOS() || /Android/.test(navigator.userAgent);
+// "installed" is remembered on this device: opened from the home screen, or installed from here.
+// iPhone can't tell a page whether the app is installed, so there the card hides only after the app was opened once.
+const IK = 'siddur.installed';
+const getI = () => { try { return localStorage.getItem(IK) === '1'; } catch (e) { return false; } };
+const setI = (v) => { try { localStorage.setItem(IK, v ? '1' : '0'); } catch (e) {} renderInstall(); };
+let installEvt = null;
+const installedHere = () => isStandalone() || getI();
+const showInstall = () => !installedHere() && (isMobile() || !!installEvt);
+if (isStandalone()) { try { localStorage.setItem(IK, '1'); } catch (e) {} }
+// Chrome offers this only when the app is not installed
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (getI()) setI(false); else renderInstall(); });
+addEventListener('appinstalled', () => { installEvt = null; setI(true); });
+// the browser's own install dialog when it offers one; otherwise the instructions page
+function doInstall() {
+  const e = installEvt;
+  if (!e) { location.hash = '#install'; return; }
+  installEvt = null; e.prompt();
+  e.userChoice.then((c) => { if (c.outcome === 'accepted') setI(true); else renderInstall(); }).catch(() => {});
+}
+const ipage = $('#ipage');
+function renderInstall() {
+  $('#instc').hidden = !showInstall();
+  $('#ibtn').textContent = installEvt ? 'התקנה בלחיצה אחת' : 'להתקנה ←';
+  $('#instlink').hidden = installedHere();
+  if (!ipage.hidden) installBody();
+}
+function installBody() {
+  const ua = navigator.userAgent, android = /Android/.test(ua);
+  // in-app browsers (Facebook, Instagram, Android WebView) can't install; Chrome can
+  const inapp = /FBAN|FBAV|Instagram|; wv\)/.test(ua), chrome = /Chrome\//.test(ua) && !/EdgA|SamsungBrowser|OPR|YaBrowser/.test(ua);
+  const bare = INSTALL_URL.replace(/^https:\/\//, '');
+  let h = '<p>הסידור מקבל סמל במסך הבית ונפתח במסך מלא, כמו כל אפליקציה. לא צריך חנות אפליקציות, לא צריך הרשמה, והוא כמעט לא תופס מקום. אחרי הפתיחה הראשונה אפשר להתפלל בו גם בלי אינטרנט.</p>';
+  if (isStandalone()) h += '<div class="ibox"><b>✓ האפליקציה כבר מותקנת</b><p>פותחים אותה מהסמל ״סידור״ במסך הבית.</p></div>';
+  else if (!isTop) h += `<div class="ibox"><span class="lbl">פתיחה בדפדפן</span><p>כדי להתקין, פותחים את הסידור בכתובת שלו בדפדפן של הטלפון, ושם ממשיכים לפי ההוראות.</p><p><a class="btn pri" href="${INSTALL_URL}" target="_blank" rel="noopener">פתיחת הסידור בדפדפן</a></p></div>`;
+  else if (installEvt) h += '<p class="ione"><button class="btn pri" type="button" id="instgo">התקנה בלחיצה אחת</button></p>';
+  else if (isIOS()) h += `<div class="ibox"><span class="lbl">אייפון ואייפד</span><ol class="steps">
+      <li>לוחצים על כפתור <b>השיתוף</b> (ריבוע עם חץ למעלה). בספארי הוא בתחתית המסך, ובכרום בשורת הכתובת.</li>
+      <li>גוללים ובוחרים <b>״הוספה למסך הבית״</b>.</li>
+      <li>לוחצים <b>״הוסף״</b>. הסמל ״סידור״ יופיע במסך הבית.</li></ol>
+      <p class="fine">אם הדף נפתח מתוך וואטסאפ, לוחצים קודם על סמל המצפן או על ״פתיחה בספארי״, ואז ממשיכים מהשלב הראשון.</p></div>`;
+  else if (android) h += `<div class="ibox"><span class="lbl">אנדרואיד</span>${inapp || !chrome ? `<p>כדי להתקין, פותחים את הדף בדפדפן Chrome:</p><p><a class="btn" href="intent://${bare}#Intent;scheme=https;package=com.android.chrome;end">פתיחה ב-Chrome</a></p><p>אחר כך:</p>` : ''}<ol class="steps">
+      <li>לוחצים על <b>שלוש הנקודות ⋮</b> בפינה העליונה של הדפדפן.</li>
+      <li>בוחרים <b>״הוספה למסך הבית״</b> או <b>״התקנת האפליקציה״</b>.</li>
+      <li>מאשרים ב<b>״התקנה״</b>. הסמל ״סידור״ יופיע במסך הבית.</li></ol></div>`;
+  else h += '<div class="ibox"><span class="lbl">מהמחשב</span><p>כדי להתקין בטלפון, שלחו לעצמכם את הקישור שלמטה ופתחו אותו בטלפון. אפשר גם להתקין במחשב: בכרום או באדג׳ לוחצים על סמל ההתקנה בצד שורת הכתובת.</p></div>';
+  const wa = 'https://wa.me/?text=' + encodeURIComponent('סידור תפילה ליחיד ולמניין, בנוסח אשכנז, ספרד ועדות המזרח, לפי התאריך והשעה. להתקנה בטלפון:\n' + INSTALL_URL);
+  h += `<h3>קישור ההתקנה</h3><p>לשליחה לחברים ולמשפחה. מי שפותח אותו מגיע ישר לדף הזה.</p>
+    <p class="iurl" dir="ltr" translate="no">${bare}</p>
+    <div class="irow"><a class="btn" target="_blank" rel="noopener" href="${wa}">שליחה בוואטסאפ</a><button class="btn" type="button" id="instcopy">העתקת הקישור</button></div>`;
+  $('#ibody').innerHTML = h;
+  const go = $('#instgo'); if (go) go.addEventListener('click', doInstall);
+  $('#instcopy').addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText(INSTALL_URL); e.target.textContent = '✓ הקישור הועתק'; }
+    catch (_) { prompt('העתיקו את הקישור:', INSTALL_URL); }
+  });
+}
+// the install page lives at #install, so the phone's back button closes it
+let ipNav = false;
+function route(fromNav) {
+  if (location.hash === '#install') { if (dlg !== ipage) { ipNav = !!fromNav; installBody(); openDlg(ipage, null, $('#iclose')); } }
+  else if (dlg === ipage) closeDlg(true);
+}
+function closeInstall() {
+  if (location.hash !== '#install') { closeDlg(true); return; }
+  if (ipNav) history.back();
+  else { history.replaceState(null, '', location.pathname + location.search); closeDlg(true); }
+}
+addEventListener('hashchange', () => route(true));
+$('#iclose').addEventListener('click', closeInstall);
+$('#ibtn').addEventListener('click', doInstall);
+// the install link (?install) opens straight on the install page, then the address is cleaned
+if (new URLSearchParams(location.search).has('install')) history.replaceState(null, '', location.pathname + '#install');
+renderInstall();
+
 fsApply();
 if (matchMedia('(min-width:760px)').matches) $('#zmd').open = true;
 renderAll(true);
@@ -920,6 +1056,7 @@ function tick() {
   const c = ctx(); renderToday(c); renderBar(c);
 }
 setInterval(tick, 30000);
+route(false);
 if (window.top === window && 'serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.href)) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
