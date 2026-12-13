@@ -172,6 +172,38 @@ input[type=date],input[type=time]{min-height:44px;border:1px solid var(--ln);bor
 .ded .names{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:20px;line-height:1.5;color:var(--ink)}
 .ded .tn{font-family:"Frank Ruhl Libre",serif;color:var(--mu);font-size:16px}
 a.btn{color:inherit;text-decoration:none}
+/* read aloud: a player above the prayer tabs; the paragraph, the sentence and the word being said are marked */
+.bar .spk{flex:none;min-height:40px;padding:0 12px;font-size:15px}
+.bar .spk svg{width:18px;height:18px}
+.spk[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.spk[aria-pressed=true]:hover{background:var(--ink);opacity:.9}
+.player{display:flex;align-items:center;gap:6px;max-width:560px;margin-inline:auto;padding:8px 10px 6px;border-bottom:1px solid var(--ln)}
+.player button{flex:none;display:grid;place-items:center;min-width:44px;height:44px;border:1px solid var(--ln);border-radius:999px;background:var(--bg);cursor:pointer;touch-action:manipulation;padding:0}
+.player button:hover{background:var(--sf)}
+.player button svg{width:20px;height:20px}
+.player .pp{width:52px;height:52px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.player .pp:hover{background:var(--ink);opacity:.9}
+.player .prate{padding:0 12px;font-size:15px}
+.player .pst{flex:1;font-size:15px;line-height:1.4;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player .pst.err{white-space:normal;color:var(--red)}
+body.reading{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+p.t.say{background:color-mix(in srgb,var(--rb) 45%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--rb) 45%,transparent);border-radius:2px}
+::highlight(say-s){background-color:color-mix(in srgb,var(--gd) 20%,transparent)}
+::highlight(say-w){background-color:var(--gd);color:var(--bg)}
+.rec{margin:4px 0 14px}
+.rec .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.rec .btn svg{width:14px;height:14px;fill:currentColor}
+.rec .who,.rec .msg{color:var(--mu);font-size:15px}
+.rec .msg.err{color:var(--red)}
+.rec.playing .row{display:none}
+.recp{max-width:560px}
+.recp .yt{width:100%;aspect-ratio:16/9;min-height:200px;border-radius:12px;overflow:hidden;background:#000}
+.recp .yt iframe{display:block;width:100%;height:100%;border:0}
+.recp .cap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;font-size:15px;color:var(--mu)}
+.recp .cap a{color:inherit}
+p.t.rect{cursor:pointer}
+#voicerow{margin-top:10px}
+#voice{width:100%}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700;justify-content:center}
 .btn.pri:hover{background:var(--ink);opacity:.9}
 .instw{margin-block:6px 2px}
@@ -243,6 +275,7 @@ a.btn{color:inherit;text-decoration:none}
   <div class="wrap">
     <span class="barp" id="barp"></span>
     <div class="toc" id="toc"></div>
+    <button class="btn spk" id="spk" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>הקראה</button>
   </div>
 </nav>
 
@@ -259,6 +292,14 @@ a.btn{color:inherit;text-decoration:none}
 </footer>
 
 <nav class="bnav" aria-label="תפילות">
+  <div class="player" id="player" role="region" aria-label="הקראה" hidden>
+    <button type="button" id="pprev" aria-label="הקטע הקודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" id="pplay" class="pp" aria-label="השהיה"></button>
+    <button type="button" id="pnext" aria-label="הקטע הבא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <span class="pst" id="pst" aria-live="polite"></span>
+    <button type="button" id="prate" class="prate"></button>
+    <button type="button" id="pstop" aria-label="סיום ההקראה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   <div class="in">
     <button class="tab" type="button" data-p="shacharit"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v2M4.9 8.9l1.4 1.4M19.1 8.9l-1.4 1.4M3 18h18M7 18a5 5 0 0 1 10 0"/></svg></span>שחרית<small></small></button>
     <button class="tab" type="button" data-p="mincha"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>מנחה<small></small></button>
@@ -322,6 +363,14 @@ a.btn{color:inherit;text-decoration:none}
   </fieldset>
   <fieldset><legend>גודל הטקסט</legend>
     <div class="row"><button class="btn" type="button" id="fsm" aria-label="הקטנת הטקסט">א-</button><span class="fsv" id="fsv"></span><button class="btn" type="button" id="fsp" aria-label="הגדלת הטקסט">א+</button></div>
+  </fieldset>
+  <fieldset id="sayf"><legend>הקראה בקול</legend>
+    <div class="radios">
+      <label><input type="radio" name="say" value="hashem">שם השם נקרא ״השם״</label>
+      <label><input type="radio" name="say" value="name">שם השם נקרא ״אדוני״, כמו בתפילה</label>
+    </div>
+    <div id="voicerow" hidden><label for="voice">קול</label><select id="voice"></select></div>
+    <p class="fine">ההקראה בקול שמותקן בטלפון, והיא עובדת גם בלי אינטרנט. הקול קורא את הטקסט ולא מנגן אותו. מה שלא נאמר היום, הוראות ומה שבסוגריים לא נקראים. לחיצה על פסקה בזמן ההקראה ממשיכה ממנה.</p>
   </fieldset>
   <fieldset><legend>הלכות</legend>
     <label class="chk"><input type="checkbox" id="notes">הצגת הלכות והערות בתוך התפילה</label>
@@ -406,10 +455,11 @@ const SiddurCal = (() => {
   // returns {prayer, civil (the civil day whose Hebrew daytime applies)}
   function autoPrayer(now, cityKey) {
     const c = civilOf(now), z = zmanim(c, cityKey), t = now.getTime();
-    if (t < z.dawn.getTime()) return 'arvit';
+    // from 22:00 until dawn the app opens on the bedtime shema (arvit is a tap away)
+    if (t < z.dawn.getTime()) return 'shema';
     if (t < z.chatzot.getTime()) return 'shacharit';
     if (t < z.sunset.getTime() + 15 * 60e3) return 'mincha';
-    return 'arvit';
+    return now.getHours() >= 22 ? 'shema' : 'arvit';
   }
   // effective civil day for a prayer given "now" (civil day c, and whether now is before dawn / after sunset)
   function effectiveDay(prayer, c, phase) {
@@ -562,6 +612,148 @@ const SiddurCal = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = SiddurCal;
 </script>
+<script>/* Siddur read-aloud: turns the printed prayer text into what is spoken.
+   The divine name never reaches the speech engine as written: it is read as הַשֵּׁם (default) or אֲדֹנָי,
+   kabbalistic permutations of the name are not spoken, and what is printed as an instruction is not read. */
+const SiddurSpeak = (() => {
+  const PT = '[\\u05B0-\\u05BC\\u05C1\\u05C2\\u05C7]';          // vowel points and dagesh, kept
+  const PTS = new RegExp(PT, 'g');
+  const POINTED = new RegExp(PT);
+  const LET = /[א-ת]/;
+  const skel = (w) => w.replace(/[^א-ת]/g, '');
+  const pointed = (w) => POINTED.test(w);
+
+  // one word of printed text → spoken word ('' = not spoken)
+  function nameWord(w, mode) {
+    const lead = w.match(/^[^א-ת]*/)[0], tail = w.match(/[^א-תְ-ׇ]*$/)[0];
+    const core = w.slice(lead.length, w.length - tail.length);
+    const sk = skel(core);
+    const say = (prefix, elohim) => lead + prefix + (elohim ? (mode === 'name' ? 'אֱלֹהִים' : 'אֱלֹקִים') : (mode === 'name' ? 'אֲדֹנָי' : 'הַשֵּׁם')) + tail;
+    let i = sk.indexOf('יהוה');
+    if (i >= 0) {
+      // split the pointed word at the yod of the name
+      let n = -1, at = 0;
+      for (; at < core.length; at++) if (LET.test(core[at]) && ++n === i) break;
+      const prefix = core.slice(0, at), name = core.slice(at);
+      const letters = [...name].reduce((a, ch) => { if (LET.test(ch)) a.push(''); else if (a.length) a[a.length - 1] += ch; return a; }, []);
+      // a point under the final he means a meditation (the name with other vowels), which is not spoken
+      if (letters.length >= 4 && POINTED.test(letters[3])) return '';
+      if (sk.length > i + 4) return '';
+      const elohim = letters.length >= 3 && letters[2].includes('ִ');
+      return say(prefix, elohim);
+    }
+    const abbr = w.match(/^([^א-ת]*)((?:[ובלכמשה][ְ-ׇ]*){0,2})ה['׳](.*)$/);
+    if (abbr && !LET.test(abbr[3])) return abbr[1] + abbr[2] + (mode === 'name' ? 'אֲדֹנָי' : 'הַשֵּׁם') + abbr[3];
+    if (/^[ובלכמשה]{0,2}יי$/.test(sk)) return say(core.slice(0, core.indexOf('י')), false);
+    if (mode !== 'name') {
+      // the name אֲדֹנָי (qamats under the nun), and the אלהים family, are read in their substituted form
+      if (/^[ובלכמשה]{0,2}אדני$/.test(sk) && /נ[ְ-ׇּ]*ָ/.test(core)) return say(core.slice(0, core.indexOf('א')), false);
+      const e = core.replace(new RegExp('(א' + PT + '*ל' + PT + '*(?:ו' + PT + '*)?)ה(?=' + PT + '*י)'), '$1ק');
+      if (e !== core) return lead + e + tail;
+    }
+    return w;
+  }
+
+  // printed text → spoken text, with each spoken word tied to the printed word it came from,
+  // so the page can follow along: words[k] = { a, b } in the printed text, { s, e } in the spoken text
+  const MARKS = /[\u0591-\u05af\u05bd\u05bf\u05c4\u05c5\u05c6\u200b-\u200f\u202a-\u202e\ufeff]/g;
+  const PUNCT = /^[.,:;?!]+/;
+  function align(s, mode) {
+    // what is in brackets is an alternative or a response: blanked to spaces, so offsets still point into s
+    const m = s.replace(/\([^)]*\)|\[[^\]]*\]/g, (x) => ' '.repeat(x.length));
+    const ws = [];
+    for (const t of m.matchAll(/[^\s\u05be\u05c0|]+/g)) {
+      const w = t[0].replace(MARKS, '').replace(/\u05c3/g, '.').replace(/[*0-9"״]/g, '');
+      if (w) ws.push([w, t.index, t.index + t[0].length]);
+    }
+    const out = [];
+    const glue = (p) => { if (out.length) out[out.length - 1][0] += p; };
+    ws.forEach(([w, a, b], k) => {
+      let v = nameWord(w, mode);
+      if (v === '') return;
+      // the name written without points (ה׳) is spoken only inside pointed prayer text
+      if (v !== w && !pointed(w) && !pointed((ws[k - 1] || [''])[0]) && !pointed((ws[k + 1] || [''])[0])) return;
+      // an unpointed word (two letters or more) is an instruction, not prayer text
+      if (v === w && skel(w).length >= 2 && !pointed(w)) { const p = w.match(/[.,:;?!]+$/); if (p) glue(p[0]); return; }
+      v = v.replace(/['׳]/g, '');
+      const lp = v.match(PUNCT);
+      if (lp && out.length) { glue(lp[0]); v = v.slice(lp[0].length); }
+      if (v) out.push([v, a, b]);
+    });
+    const words = [];
+    let text = '';
+    for (const [v, a, b] of out) {
+      const w = v.replace(/([.,:;?!])\1+/g, '$1');
+      if (text) text += ' ';
+      words.push({ a, b, s: text.length, e: text.length + w.length });
+      text += w;
+    }
+    return { text, words };
+  }
+
+  // a whole run of printed text → spoken text
+  function clean(s, mode, keepPoints) {
+    let t = align(s, mode).text;
+    if (!keepPoints) t = t.replace(PTS, '');
+    return t;
+  }
+
+  // one paragraph as printed: its runs, [text, flags] or null between inline pieces, joined into one string.
+  // Words can be split between runs (שְׁמַ + ע), so a paragraph is cleaned whole, never run by run.
+  // Small print is kept only when it is prayer said quietly; segs[k] = [start, end] of run k in the string, or null.
+  function joinRuns(rs) {
+    let str = '';
+    const segs = rs.map((r) => {
+      if (!r || ((r[1] & 2) && !smallRun(r[0]))) { str += ' '; return null; }
+      const a = str.length; str += r[0]; return [a, str.length];
+    });
+    return { str, segs };
+  }
+
+  // a paragraph → what to say, in pieces for the speech engine, each with the range of words it covers
+  function plan(rs, mode) {
+    const { str, segs } = joinRuns(rs);
+    const { text, words } = align(str, mode);
+    const parts = [];
+    let at = 0, w = 0;
+    for (const c of chunks(text)) {
+      const s = text.indexOf(c, at), e = s + c.length; at = e;
+      const w0 = w;
+      while (w < words.length && words[w].s < e) w++;
+      parts.push({ t: c, s, w0, w1: w });
+    }
+    return { str, segs, text, words, parts };
+  }
+
+  // small print inside the text: read it when it is prayer said quietly, skip it when it is an instruction
+  function smallRun(s) {
+    s = s.replace(/^\s*בלחש:\s*/, '');
+    const ws = s.split(/\s+/).filter((w) => LET.test(w));
+    if (!ws.length || !pointed(ws[0])) return '';
+    return ws.filter(pointed).length / ws.length >= 0.6 ? s : '';
+  }
+
+  // spoken text → pieces short enough for every speech engine
+  function chunks(t, max = 180) {
+    const out = [];
+    for (const sen of t.split(/(?<=[.:;?!])\s+/)) {
+      if (sen.length <= max) { if (sen.trim()) out.push(sen.trim()); continue; }
+      let cur = '';
+      for (const part of sen.split(/(?<=,)\s+/)) {
+        if ((cur + ' ' + part).trim().length <= max) { cur = (cur + ' ' + part).trim(); continue; }
+        if (cur) out.push(cur);
+        cur = part;
+        while (cur.length > max) { const k = cur.lastIndexOf(' ', max); const at = k > 40 ? k : max; out.push(cur.slice(0, at).trim()); cur = cur.slice(at).trim(); }
+      }
+      if (cur) out.push(cur);
+    }
+    return out;
+  }
+
+  return { clean, align, joinRuns, plan, smallRun, chunks, nameWord };
+})();
+if (typeof module !== 'undefined') module.exports = SiddurSpeak;
+</script>
 <script>
 {
 const C = SiddurCal;
@@ -576,11 +768,13 @@ const NUSN = { ash: 'אשכנז', sef: 'ספרד', em: 'עדות המזרח' };
 const ORD = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
 const SPECIAL = /(^|[^!A-Za-z0-9_])(chanukah|chd\d|purim|rc|fast|gedalia|tevet10|esther|tammuz17|av9|ayt|afteryk|hr|chmP|chmS|chm|omerp|omer\d+|ledavid|am|hallel|fullhallel|halfhallel|mashiv|talumatar|yvy|pesach|shavuot|sukkot|shmini|rh|yk|shabbat|yt|night\d)(?![A-Za-z0-9_])/;
 const LS = 'siddur.v1';
-const S = { nus: 'ash', city: 'jerusalem', mode: 'yachid', fs: 21, notes: false, loc: null, theme: 'auto', wake: true };
+const S = { nus: 'ash', city: 'jerusalem', mode: 'yachid', fs: 21, notes: false, loc: null, theme: 'auto', wake: true, say: 'hashem', rate: 1, voice: '' };
 const SHORT = { shema: 'שמע שעל המיטה', mazon: 'ברכת המזון', chatzot: 'תיקון חצות' };
 try { const v = JSON.parse(localStorage.getItem(LS) || '{}'); for (const k in S) if (k in v && typeof v[k] === typeof S[k]) S[k] = v[k]; } catch (e) {}
 if (!NUSN[S.nus]) S.nus = 'ash';
 if (!['auto', 'system', 'light', 'dark'].includes(S.theme)) S.theme = 'auto';
+if (!['hashem', 'name'].includes(S.say)) S.say = 'hashem';
+if (![0.8, 1, 1.2].includes(S.rate)) S.rate = 1;
 // device location: kept as a pseudo-city so the zmanim code needs no change
 function setLoc(lat, lng) {
   const km = (a, b, c, d) => 6371 * 2 * Math.asin(Math.sqrt(Math.sin((c - a) * Math.PI / 360) ** 2 + Math.cos(a * Math.PI / 180) * Math.cos(c * Math.PI / 180) * Math.sin((d - b) * Math.PI / 360) ** 2));
@@ -608,6 +802,11 @@ function ctx() {
   const auto = C.autoPrayer(t, S.city), prayer = manual || auto, phase = C.phaseOf(t, S.city);
   const eff = C.effectiveDay(prayer, civ, phase), jlm = !!C.CITIES[S.city].jlm;
   const r = C.flags(prayer, eff, { mode: S.mode, jlm });
+  // the vidui of the bedtime shema is not said on motzaei shabbat until midnight (chatzot halayla), and is said after it
+  if (prayer === 'shema' && r.F.motzash) {
+    r.mid = new Date(z.chatzot.getTime() + (phase === 'night-early' ? -12 : 12) * 3600e3);
+    if (t.getTime() >= r.mid.getTime()) r.F.motzash = false;
+  }
   return { t, civ, z, auto, prayer, phase, eff, jlm, r };
 }
 
@@ -631,7 +830,7 @@ function chips(c) {
     return L;
   }
   if (p === 'chatzot') { a(F.nochatzot ? 'אין אומרים תיקון חצות' : F.rachel ? 'תיקון רחל ותיקון לאה' : 'תיקון לאה בלבד'); return L; }
-  if (p === 'shema') { if (S.nus === 'em') a(F.tach && !F.motzash ? 'אומרים וידוי' : 'אין אומרים וידוי'); return L; }
+  if (p === 'shema') { if (S.nus === 'em') a(!F.tach ? 'אין אומרים וידוי' : F.motzash ? 'וידוי רק אחרי חצות הלילה · ' + hm(c.r.mid) : 'אומרים וידוי'); return L; }
   if (F.shabbat || F.yt) return L;
   if (F.chanukah || F.purim) a('על הנסים');
   if (F.rc || F.chm) a('יעלה ויבוא');
@@ -699,10 +898,12 @@ function renderBar(c) {
   if (sh) $('#nowhintt').textContent = 'עכשיו זמן ' + NAMES[c.auto] + '.';
 }
 
-function runs(node, rs) {
+function runs(node, rs, rec) {
   for (const [s, f] of rs || []) {
-    if (!f) { node.append(s); continue; }
-    node.append(el('span', [(f & 1) && 'b', (f & 2) && 'sm', (f & 4) && 'bg'].filter(Boolean).join(' '), s));
+    let t;
+    if (!f) { t = document.createTextNode(s); node.append(t); }
+    else { const e = el('span', [(f & 1) && 'b', (f & 2) && 'sm', (f & 4) && 'bg'].filter(Boolean).join(' '), s); node.append(e); t = e.firstChild; }
+    if (rec) rec.push([t, s, f]);
   }
 }
 function firstWords(items) {
@@ -739,22 +940,24 @@ function renderItems(items, parent, F, all) {
       continue;
     }
     if (it.i) {
-      const p = el('p', 't');
+      const p = el('p', 't'), rec = [];
       it.i.forEach((sg, k) => {
         const sp = el('span');
         if (sg.c && !all) sp.className = C.evalCond(sg.c, F) ? (SPECIAL.test(sg.c) ? 'on' : '') : 'off';
         if (sg.s) { const r = el('span', 'ri'); runs(r, sg.s); sp.append(r, ' '); }
-        runs(sp, sg.x);
+        if (rec.length) rec.push(null);
+        runs(sp, sg.x, sp.className === 'off' ? null : rec);
         if (k) p.append(' ');
         p.append(sp);
       });
+      p._say = rec;
       parent.append(p);
       continue;
     }
     if (it.k === 'n' && !S.notes) continue;
     if (!all && it.c && !C.evalCond(it.c, F)) continue;
     const n = it.k === 'r' ? el('p', 'r') : it.k === 'n' ? el('p', 'n') : it.k === 'i' ? el('div', 'info') : it.k === 'h' ? el('h3') : el('p', 't');
-    runs(n, it.x);
+    if (it.k) runs(n, it.x); else runs(n, it.x, (n._say = []));
     parent.append(n);
   }
 }
@@ -791,6 +994,7 @@ async function load(n) {
 
 async function renderText(c) {
   const my = ++token, main = $('#text'), toc = $('#toc');
+  stopRead(); stopRec();
   if (!books[S.nus]) { main.textContent = ''; main.append(el('p', 'load', 'טוען את נוסח ' + NUSN[S.nus] + '…')); toc.textContent = ''; }
   let book;
   try { book = await load(S.nus); } catch (e) {
@@ -826,6 +1030,7 @@ async function renderText(c) {
     else { sec = el('section', 'blk'); sec.append(h); }
     sec.id = id;
     renderItems(b.items, sec, F);
+    if (!i) addRec(sec, c.prayer);
     main.append(sec);
     const tb = el('button', '', b.t); tb.type = 'button';
     tb.addEventListener('click', () => { if (sec.tagName === 'DETAILS') sec.open = true; sec.scrollIntoView(); });
@@ -835,6 +1040,7 @@ async function renderText(c) {
     const sec = el('section', 'blk'); sec.id = 'sec-omer';
     const h = el('h2', '', 'ספירת העומר'); h.prepend(el('span', 'tag', 'היום'));
     sec.append(h, el('p', 'r', 'סופרים בעמידה, אחרי צאת הכוכבים:'), el('p', 't', 'בָּרוּךְ אַתָּה יְהֹוָה אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ עַל סְפִירַת הָעֹמֶר.'), el('p', 't', C.omerText(c.r.omer)));
+    for (const p of sec.querySelectorAll('p.t')) p._say = [[p.firstChild, p.textContent, 0]];
     main.append(sec);
     const tb = el('button', '', 'ספירת העומר'); tb.type = 'button'; tb.addEventListener('click', () => sec.scrollIntoView()); toc.append(tb);
   }
@@ -843,7 +1049,7 @@ async function renderText(c) {
 function renderAll(force) {
   const c = ctx();
   renderToday(c); renderBar(c);
-  const key = [S.nus, c.prayer, c.eff.y, c.eff.m, c.eff.d, S.mode, S.notes, S.city].join('|');
+  const key = [S.nus, c.prayer, c.eff.y, c.eff.m, c.eff.d, S.mode, S.notes, S.city, c.r.F.motzash].join('|');
   if (force || key !== lastKey) { lastKey = key; shown = c.prayer; renderText(c); }
 }
 function pick(p) { manual = p === ctx().auto && !override ? null : p; renderAll(); window.scrollTo({ top: 0 }); }
@@ -916,6 +1122,8 @@ function closeDlg(quiet) {
 function openSheet(from) {
   for (const r of document.querySelectorAll('[name=nusr]')) r.checked = r.value === S.nus;
   for (const r of document.querySelectorAll('[name=theme]')) r.checked = r.value === S.theme;
+  for (const r of document.querySelectorAll('[name=say]')) r.checked = r.value === S.say;
+  loadVoices();
   city.value = S.city; $('#notes').checked = S.notes; $('#wake').checked = S.wake; fillDT(); fsApply(); locNote();
   $('#instf').hidden = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   $('#wakef').hidden = !('wakeLock' in navigator) || wlNo;
@@ -963,6 +1171,376 @@ const act = () => { lastAct = Date.now(); if (!wl) wake(); };
 for (const ev of ['pointerdown', 'keydown', 'scroll']) addEventListener(ev, act, { passive: true });
 $('#wake').addEventListener('change', (e) => { S.wake = e.target.checked; save(); if (S.wake) wake(); else unwake(); });
 wake();
+
+// ---- read aloud with the phone's own voice. Free, works offline, and the page follows it:
+// the paragraph, the sentence and (where the phone reports it) the word being said are marked.
+// What is printed is turned into what is said by SiddurSpeak (the divine name is never spoken as written).
+const SP = SiddurSpeak, synth = window.speechSynthesis || null;
+const RATES = [[1, 'קצב רגיל'], [0.8, 'קצב איטי'], [1.2, 'קצב מהיר']];
+const HL = window.CSS && CSS.highlights && window.Highlight ? CSS.highlights : null;
+const R = { on: false, paused: false, list: [], i: 0, j: 0, pl: null, p: null, run: 0, u: null, userAt: 0 };
+const player = $('#player'), pst = $('#pst'), pplay = $('#pplay'), spk = $('#spk');
+const ICO = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>',
+};
+let allVoices = [], heVoices = [];
+function loadVoices() {
+  if (!synth) return;
+  allVoices = synth.getVoices() || [];
+  heVoices = allVoices.filter((v) => /^(he|iw)([-_]|$)/i.test(v.lang));
+  const sel = $('#voice'); sel.textContent = '';
+  const o = el('option', '', 'אוטומטי'); o.value = ''; sel.append(o);
+  for (const v of heVoices) { const x = el('option', '', v.name + (v.localService ? '' : ' (דרך האינטרנט)')); x.value = v.voiceURI; sel.append(x); }
+  sel.value = heVoices.some((v) => v.voiceURI === S.voice) ? S.voice : '';
+  $('#voicerow').hidden = heVoices.length < 2;
+}
+const voice = () => heVoices.find((v) => v.voiceURI === S.voice) || heVoices.find((v) => v.localService) || heVoices[0] || null;
+const msg = (t, err) => { pst.textContent = t; pst.classList.toggle('err', !!err); };
+const secName = (p) => { const h = p.closest('.blk')?.querySelector('h2'); return h ? [...h.childNodes].filter((n) => !(n.classList && n.classList.contains('tag'))).map((n) => n.textContent).join('').trim() : NAMES[shown] || ''; };
+// what is read: the prayer text shown for today, not what is folded away
+const paras = () => [...document.querySelectorAll('#text p.t')].filter((p) => p._say && !p.closest('details.skip') && !p.closest('details.blk:not([open])'));
+
+// a span of the paragraph's joined text → a range in the page
+function rng(p, pl, a, b) {
+  const r = document.createRange(); let ok = 0;
+  pl.segs.forEach((sg, k) => {
+    if (!sg || ok === 3) return;
+    const n = p._say[k][0];
+    if (!(ok & 1) && a >= sg[0] && a < sg[1]) { r.setStart(n, a - sg[0]); ok |= 1; }
+    if ((ok & 1) && b > sg[0] && b <= sg[1]) { r.setEnd(n, b - sg[0]); ok |= 2; }
+  });
+  return ok === 3 ? r : null;
+}
+// keep what is read in view, unless the reader has just scrolled away on purpose
+function follow(rect) {
+  if (!rect || Date.now() - R.userAt < 4000) return;
+  const t = $('.bar').getBoundingClientRect().bottom, b = $('.bnav').getBoundingClientRect().top;
+  if (rect.top >= t + 8 && rect.bottom <= b - 8) return;
+  window.scrollBy({ top: rect.top - t - (b - t) / 4, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+for (const ev of ['wheel', 'touchmove']) addEventListener(ev, () => { if (R.on || (Q && Q.on)) R.userAt = Date.now(); }, { passive: true });
+
+// a block opened or closed while reading changes what is read: the list is taken again, keeping the place
+function relist() { const cur = R.list[R.i]; R.list = paras(); const k = R.list.indexOf(cur); if (k >= 0) R.i = k; }
+// move to the next paragraph that has something to say; false at the end
+function prep() {
+  for (;;) {
+    if (R.i >= R.list.length) return false;
+    if (!R.pl) R.pl = SP.plan(R.list[R.i]._say.map((x) => x && [x[1], x[2]]), S.say);
+    if (R.j < R.pl.parts.length) return true;
+    relist(); R.i++; R.j = 0; R.pl = null;
+  }
+}
+function markPart() {
+  const p = R.list[R.i], pl = R.pl, part = pl.parts[R.j];
+  if (R.p !== p) { if (R.p) R.p.classList.remove('say'); p.classList.add('say'); R.p = p; }
+  const r = part.w1 > part.w0 ? rng(p, pl, pl.words[part.w0].a, pl.words[part.w1 - 1].b) : null;
+  if (HL) { HL.delete('say-w'); if (r) HL.set('say-s', new Highlight(r)); else HL.delete('say-s'); }
+  msg((R.paused ? 'מושהה · ' : '') + secName(p));
+  follow((r && r.getClientRects()[0]) || p.getBoundingClientRect());
+}
+function say() {
+  if (!R.on || R.paused) return;
+  const my = ++R.run;
+  if (!prep()) { stopRead(); return; }
+  markPart();
+  const p = R.list[R.i], pl = R.pl, part = pl.parts[R.j];
+  const u = new SpeechSynthesisUtterance(part.t);
+  u.lang = 'he-IL'; const v = voice(); if (v) u.voice = v; u.rate = S.rate;
+  u.onboundary = (e) => {
+    if (my !== R.run || !HL || (e.name && e.name !== 'word')) return;
+    const at = part.s + e.charIndex; let k = part.w0;
+    while (k + 1 < part.w1 && pl.words[k + 1].s <= at) k++;
+    const r = rng(p, pl, pl.words[k].a, pl.words[k].b);
+    if (r) { HL.set('say-w', new Highlight(r)); follow(r.getClientRects()[0]); }
+  };
+  u.onend = () => { if (my !== R.run) return; R.j++; say(); };
+  u.onerror = (e) => {
+    if (my !== R.run || e.error === 'interrupted' || e.error === 'canceled') return;
+    R.paused = true; setBtn();
+    msg(e.error === 'not-allowed' ? 'לחצו על כפתור ההפעלה כדי להתחיל.' : 'הקול של הטלפון לא הצליח להקריא. נסו שוב, או בחרו קול אחר בהגדרות.', true);
+  };
+  R.u = u;                                   // keep a reference, or some browsers drop the end event
+  lastAct = Date.now(); wake();
+  synth.speak(u);
+}
+// Android often ignores pause, so pausing stops the voice and resuming says the current sentence again
+function hush() { ++R.run; if (synth) synth.cancel(); }
+const later = () => setTimeout(say, 80);
+function setBtn() {
+  pplay.innerHTML = R.paused ? ICO.play : ICO.pause;
+  pplay.setAttribute('aria-label', R.paused ? 'המשך ההקראה' : 'השהיה');
+  $('#prate').textContent = (RATES.find((r) => r[0] === S.rate) || RATES[0])[1];
+}
+function startRead() {
+  if (!synth) return;
+  stopRec();
+  loadVoices();
+  R.list = paras();
+  if (!R.list.length) return;
+  const t = $('.bar').getBoundingClientRect().bottom;
+  let i = R.list.findIndex((p) => p.getBoundingClientRect().bottom > t + 4);
+  Object.assign(R, { on: true, paused: false, i: i < 0 ? 0 : i, j: 0, pl: null, userAt: 0 });
+  player.hidden = false; document.body.classList.add('reading'); spk.setAttribute('aria-pressed', 'true');
+  if (allVoices.length && !heVoices.length) {
+    R.paused = true; setBtn(); if (prep()) markPart();
+    msg('בטלפון הזה אין קול בעברית. מוסיפים אותו בהגדרות הטלפון, בהגדרות של הקראת טקסט.', true);
+    return;
+  }
+  setBtn(); say();
+}
+function stopRead() {
+  if (!R.on) return;
+  hush(); R.on = false;
+  if (R.p) R.p.classList.remove('say');
+  R.p = null; R.pl = null;
+  if (HL) { HL.delete('say-s'); HL.delete('say-w'); }
+  player.hidden = true; document.body.classList.remove('reading'); spk.setAttribute('aria-pressed', 'false');
+}
+function toggleRead() {
+  if (!R.on) { startRead(); return; }
+  R.paused = !R.paused; hush(); setBtn();
+  if (R.paused) { if (R.pl) markPart(); } else later();
+}
+function jump(d) {
+  if (!R.on) return;
+  if (d < 0 && R.j > 0) R.j = 0;
+  else {
+    relist(); let i = R.i;
+    do { i += d; } while (i >= 0 && i < R.list.length && !SP.plan(R.list[i]._say.map((x) => x && [x[1], x[2]]), S.say).parts.length);
+    if (i < 0 || i >= R.list.length) return;
+    R.i = i; R.j = 0;
+  }
+  R.pl = null; R.userAt = 0; hush();
+  if (R.paused) { if (prep()) markPart(); } else later();
+}
+// the phone-voice read-aloud is held back for now: only the cantor's recording is offered
+if (true) { spk.hidden = true; $('#sayf').hidden = true; }
+else {
+  synth.cancel();
+  if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices); else synth.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+spk.addEventListener('click', toggleRead);
+pplay.addEventListener('click', () => (Q.on ? recToggle() : toggleRead()));
+$('#pnext').addEventListener('click', () => (Q.on ? recJump(1) : jump(1)));
+$('#pprev').addEventListener('click', () => (Q.on ? recJump(-1) : jump(-1)));
+$('#pstop').addEventListener('click', () => { if (Q.on) { stopRec(); return; } stopRead(); spk.focus(); });
+$('#prate').addEventListener('click', () => {
+  if (Q.on) { recRate(); return; }
+  const k = RATES.findIndex((r) => r[0] === S.rate);
+  S.rate = RATES[(k + 1) % RATES.length][0]; save(); setBtn();
+  if (R.on && !R.paused) { hush(); later(); }
+});
+const reSay = () => { if (!R.on) return; R.pl = null; if (!R.paused) { hush(); later(); } };
+for (const r of document.querySelectorAll('[name=say]')) r.addEventListener('change', () => { S.say = r.value; save(); reSay(); });
+$('#voice').addEventListener('change', (e) => { S.voice = e.target.value; save(); reSay(); });
+// while reading, a tap on a paragraph continues from it
+$('#text').addEventListener('click', (e) => {
+  if (Q.on) { recTap(e); return; }
+  if (!R.on || e.target.closest('summary,button,a,select,input')) return;
+  const sel = getSelection(); if (sel && !sel.isCollapsed) return;
+  const p = e.target.closest('p.t'); if (!p) return;
+  R.list = paras();
+  const i = R.list.indexOf(p); if (i < 0) return;
+  R.i = i; R.j = 0; R.pl = null; R.userAt = 0; hush();
+  if (R.paused) { if (prep()) markPart(); } else later();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && R.on && !R.paused && synth && !synth.speaking) { hush(); later(); }
+});
+addEventListener('pagehide', () => { if (synth) synth.cancel(); });
+
+// ---- listen to a cantor's recording, word by word. So far: the bedtime Shema in Edot HaMizrach, the cantor Ezra Matzri.
+// The recording plays in YouTube's own player, loaded only when the button is tapped; nothing is copied into the app.
+// The page asks the player for the time and marks the word being said. Word times come from REC_DATA, made once
+// from the recording: for each paragraph, its key (recKey), its start in seconds, and the gaps between its words
+// in 1/20 s (one more than the words: the last gap ends the paragraph). A paragraph without times is not followed.
+const REC_DATA = {"em/shema":{"paras":[["לשם יחוד קדשא בריך הוא ושכינתה בדחילו ור#76",41.92,[10,6,10,9,7,26,11,15,15,23,14,8,17,12,26,13,14,11,8,5,83,20,10,8,13,12,13,26,11,4,21,10,12,5,17,5,25,11,15,47,10,11,3,4,7,11,10,15,14,7,13,9,4,10,18,6,21,15,10,42,10,10,8,25,11,16,12,16,12,11,11,16,17,16,9,13]],["רבונו של עולם הריני מוחל וסולח לכל מי שה#83",102.2,[11,4,19,14,6,19,11,4,14,12,10,8,10,23,11,11,7,16,11,13,8,7,6,11,10,13,4,16,11,18,10,17,10,16,3,22,10,12,9,3,12,12,11,4,21,11,11,13,6,91,10,6,14,7,9,8,17,13,9,16,10,13,10,20,13,22,12,13,5,5,14,16,14,14,8,7,4,20,7,16,18,13,15]],["השכיבנו אבינו לשלום והעמידנו מלכנו לחיים#69",158.62,[12,12,23,22,11,11,9,23,16,7,11,20,18,12,13,13,17,36,8,8,13,18,21,12,11,19,22,22,34,16,18,18,15,20,12,22,15,11,9,16,32,11,17,36,11,11,10,9,7,25,13,12,14,10,3,15,17,13,10,6,9,21,18,10,8,6,7,15,23]],["ברוך המפיל חבלי שנה על עיני ותנומה על עפ#80",216.34,[10,13,9,8,3,14,24,5,30,10,11,4,16,11,6,12,6,11,10,29,16,30,16,10,10,25,9,8,18,24,12,17,12,15,9,20,10,11,5,13,13,7,15,7,8,24,16,4,6,12,11,9,4,9,18,19,10,4,12,14,14,16,10,9,13,17,13,12,15,32,14,7,10,9,17,14,12,17,12,17]],["שמע ישראל אדני אלהינו אדני אחד#6",275.4,[10,25,17,16,19,14]],["ברוך שם כבוד מלכותו לעולם ועד#6",281.83,[18,13,7,20,14,10]],["ואהבת את אדני אלהיך בכל לבבך ובכל נפשך ו#42",288.6,[26,12,10,21,13,14,24,14,21,28,13,12,17,13,7,10,11,17,28,18,25,13,26,13,29,13,30,16,37,13,6,3,12,14,23,14,28,16,6,11,11,23]],["והיה אם שמע תשמעו אל מצותי אשר אנכי מצוה#122",325.07,[9,4,11,13,3,20,14,7,10,6,24,13,8,9,13,25,9,17,18,46,14,13,15,18,16,26,12,18,22,27,19,16,16,39,14,39,12,9,15,11,19,23,25,7,10,20,19,16,21,7,10,17,4,22,11,9,11,19,3,8,2,23,12,9,7,7,10,16,19,11,20,21,4,11,10,13,14,7,36,21,9,7,3,24,10,22,12,26,21,10,3,9,9,12,21,21,19,18,27,40,17,5,10,10,31,12,8,12,9,14,14,12,8,13,13,22,8,6,7,13,12,14]],["ויאמר אדני אל משה לאמר דבר אל בני ישראל #69",415.48,[12,10,2,6,10,27,4,6,14,17,22,12,5,9,14,12,14,30,12,3,8,22,12,24,13,13,28,13,5,21,2,3,9,12,29,30,12,14,10,15,11,17,13,7,8,36,12,16,15,2,4,15,22,17,26,13,15,15,13,9,12,21,17,14,8,14,14,20,20]],["אדני אלהיכם אמת#3",464.16,[14,20,12]],["יעלזו חסידים בכבוד ירננו על משכבותם רוממ#12",476.38,[14,15,26,14,6,37,14,8,29,20,14,15]],["הנה מטתו שלשלמה ששים גברים סביב לה מגברי#20",504.36,[10,20,32,9,9,9,17,16,20,16,13,9,27,22,12,7,4,11,22,20]],["הנה מטתו שלשלמה ששים גברים סביב לה מגברי#20",520.08,[12,20,23,12,11,9,3,29,18,18,13,9,18,23,15,6,5,12,23,20]],["יברכך אדני וישמרך יאר אדני פניו אליך ויח#15",543.42,[25,15,26,13,7,7,8,23,14,13,11,25,12,9,13]],["ישב בסתר עליון בצל שדי יתלונן אמר לאדני #60",583.21,[12,17,26,12,11,36,12,12,12,17,22,12,16,10,3,14,14,15,25,25,15,7,15,15,12,24,11,15,23,12,6,12,12,13,8,26,12,14,16,19,12,27,12,14,28,14,24,11,15,18,11,10,14,20,10,18,10,9,20,13]],["אנא בכח גדולת ימינך תתיר צרורה#6",633.67,[11,28,12,14,13,17]],["קבל רנת עמך שגבנו טהרנו נורא#6",639.57,[11,13,23,22,20,14]],["נא גבור דורשי יחודך כבבת שמרם#6",644.4,[30,9,12,12,16,14]],["ברכם טהרם רחמי צדקתך תמיד גמלם#6",649.46,[14,12,19,15,9,13]],["חסין קדוש ברב טובך נהל עדתך#6",653.8,[14,10,16,10,16,14]],["יחיד גאה לעמך פנה זוכרי קדשתך#6",658.24,[14,11,18,11,25,19]],["שועתנו קבל ושמע צעקתנו יודע תעלומות#6",663.84,[14,14,16,19,8,22]],["ברוך שם כבוד מלכותו לעולם ועד#6",668.9,[20,14,8,25,14,10]],["אתה תקום תרחם ציון כי עת לחננה כי בא מוע#22",676.02,[21,8,10,16,10,6,18,7,7,19,21,15,13,15,9,19,10,11,15,21,14,20]],["תורה צוה לנו משה מורשה קהלת יעקב#7",691.36,[10,8,4,12,19,18,13]]]}};
+const RECS = [{ nus: 'em', prayer: 'shema', vid: 'sOJvRFjA7I4', who: 'החזן עזרא מצרי', t: 'קריאת שמע שעל המיטה' }];
+const RRATES = [[1, 'קצב רגיל'], [0.75, 'קצב איטי'], [1.25, 'קצב מהיר'], [1.5, 'מהיר מאוד']];
+var Q = { on: false, r: null, yt: null, box: null, list: [], p: null, timer: 0, rate: 1, paused: false };
+const recPlan = (p) => p._rpl || (p._rpl = SP.plan(p._say.map((x) => x && [x[1], x[2]]), 'name'));
+// a paragraph in the timing data: its first spoken letters, without points, and how many words it has
+function recKey(pl) { return pl.text.normalize('NFD').replace(/[^א-ת ]/g, '').replace(/ +/g, ' ').trim().slice(0, 40) + '#' + pl.words.length; }
+// the paragraphs shown today that have times, each with the times of its words, in the order of the recording.
+// A paragraph said twice (ברוך שם) is paired in order; one shown once and said again (a verse said three times) gets every saying.
+function recList(r) {
+  const D = REC_DATA[r.nus + '/' + r.prayer];
+  if (!D) return [];
+  const said = new Map();
+  for (const [k, s, d] of D.paras) {
+    const t = [s]; for (const x of d) t.push(Math.round((t[t.length - 1] + x / 20) * 100) / 100);
+    if (!said.has(k)) said.set(k, []);
+    said.get(k).push(t);
+  }
+  const shown = new Map();
+  for (const p of paras()) { const k = recKey(recPlan(p)); if (!shown.has(k)) shown.set(k, []); shown.get(k).push(p); }
+  const out = [];
+  for (const [k, ps] of shown) {
+    const ts = said.get(k) || [];
+    ts.forEach((t, j) => { const p = ps[Math.min(j, ps.length - 1)]; if (p && t.length === recPlan(p).words.length + 1) out.push({ p, t }); });
+  }
+  return out.sort((a, b) => a.t[0] - b.t[0]);
+}
+function addRec(sec, prayer) {
+  const r = RECS.find((x) => x.nus === S.nus && x.prayer === prayer);
+  if (!r) return;
+  const box = el('div', 'rec'), row = el('div', 'row'), url = 'https://www.youtube.com/watch?v=' + r.vid;
+  const a = el('a', 'btn'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+  a.append('האזנה עם ' + r.who);
+  const m = el('span', 'msg'); m.setAttribute('role', 'status');
+  row.append(a, el('span', 'who', 'הקלטה מתוך YouTube, המילה הנאמרת מסומנת בטקסט'), m); box.append(row);
+  a.addEventListener('click', (e) => {
+    if (!isTop && !window.FAKE) return;          // inside another page (the claude.ai preview): open YouTube in a new tab
+    e.preventDefault();
+    if (!navigator.onLine && !window.FAKE) { m.className = 'msg err'; m.textContent = 'ההקלטה דורשת חיבור לאינטרנט.'; return; }
+    m.className = 'msg'; m.textContent = '';
+    startRec(r, box, a);
+  });
+  const h = sec.querySelector(':scope > summary, :scope > h2');
+  if (h) h.after(box);
+}
+// YouTube's player API, loaded once
+let ytApi = null;
+function loadYT() {
+  if (window.YT && YT.Player) return Promise.resolve();
+  if (ytApi) return ytApi;
+  return (ytApi = new Promise((res, rej) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) {} res(); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = () => { ytApi = null; rej(new Error('yt')); };
+    document.head.append(sc);
+  }));
+}
+async function startRec(r, box, a) {
+  stopRead(); stopRec();
+  const pane = el('div', 'recp'), host = el('div', 'yt'), inner = el('div');
+  host.append(inner);
+  const cap = el('div', 'cap'), yt = el('a', '', 'פתיחה ביוטיוב'), x = el('button', 'btn', 'סגירת הנגן');
+  yt.href = 'https://www.youtube.com/watch?v=' + r.vid; yt.target = '_blank'; yt.rel = 'noopener';
+  x.type = 'button'; x.addEventListener('click', () => { stopRec(); a.focus(); });
+  cap.append(el('span', '', r.who + ', מתוך YouTube'), yt, x);
+  pane.append(host, cap); box.append(pane); box.classList.add('playing');
+  Object.assign(Q, { on: true, r, box, yt: null, p: null, paused: true, list: recList(r) });
+  R.userAt = 0;
+  player.hidden = false; document.body.classList.add('reading');
+  recBtn(); msg(Q.list.length ? 'טוען את ההקלטה…' : 'טוען את ההקלטה… (בלי סימון מילים בקטע הזה)');
+  const ready = () => {
+    if (!Q.on || Q.r !== r) return;
+    try { Q.yt.setPlaybackRate(Q.rate); } catch (e) {}
+    Q.yt.playVideo();
+    clearInterval(Q.timer); Q.timer = setInterval(recTick, 120);
+  };
+  const state = (e) => {
+    if (!Q.on || Q.r !== r) return;
+    if (e.data === 1) { Q.paused = false; lastAct = Date.now(); wake(); }
+    else if (e.data === 2 || e.data === 0 || e.data === -1 || e.data === 5) Q.paused = true;
+    recBtn(); recTick();
+  };
+  if (window.FAKE) {                            // tests: a stand-in for YouTube's player, driven through window.FAKE
+    const F = window.FAKE;
+    Q.yt = { getCurrentTime: () => F.t, seekTo: (t) => { F.t = t; }, playVideo: () => { F.st = 1; state({ data: 1 }); },
+      pauseVideo: () => { F.st = 2; state({ data: 2 }); }, setPlaybackRate: (v) => { F.rate = v; }, destroy: () => { F.vid = null; } };
+    F.vid = r.vid; ready(); return;
+  }
+  try { await loadYT(); } catch (e) {
+    if (Q.r === r) { stopRec(); const m = box.querySelector('.msg'); m.className = 'msg err'; m.textContent = 'לא הצלחנו לטעון את הנגן של YouTube. בדקו את החיבור ונסו שוב.'; }
+    return;
+  }
+  if (!Q.on || Q.r !== r) return;
+  Q.yt = new YT.Player(inner, {
+    videoId: r.vid, host: 'https://www.youtube-nocookie.com',
+    playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+    events: { onReady: ready, onStateChange: state, onError: () => { msg('ההקלטה לא זמינה כרגע ב-YouTube.', true); } },
+  });
+}
+function stopRec() {
+  if (!Q || !Q.on) return;
+  clearInterval(Q.timer);
+  try { if (Q.yt) Q.yt.destroy(); } catch (e) {}
+  if (Q.p) Q.p.classList.remove('say');
+  for (const p of Q.list) p.p.classList.remove('rect');
+  if (HL) { HL.delete('say-w'); HL.delete('say-s'); }
+  if (Q.box) { Q.box.classList.remove('playing'); Q.box.querySelector('.recp')?.remove(); }
+  Object.assign(Q, { on: false, r: null, yt: null, box: null, list: [], p: null });
+  player.hidden = true; document.body.classList.remove('reading');
+}
+function recBtn() {
+  pplay.innerHTML = Q.paused ? ICO.play : ICO.pause;
+  pplay.setAttribute('aria-label', Q.paused ? 'המשך ההאזנה' : 'השהיה');
+  $('#prate').textContent = (RRATES.find((x) => x[0] === Q.rate) || RRATES[0])[1];
+}
+// where the recording is now: the paragraph and the word being said, or null between paragraphs
+function recAt(t) {
+  let e = null;
+  for (const x of Q.list) { if (x.t[0] <= t + 0.04) e = x; else break; }
+  if (!e || t >= e.t[e.t.length - 1]) return null;
+  let k = 0; while (k + 2 < e.t.length && e.t[k + 1] <= t + 0.04) k++;
+  return { e, k };
+}
+function recTick() {
+  if (!Q.on || !Q.yt || !Q.yt.getCurrentTime) return;
+  for (const x of Q.list) x.p.classList.add('rect');
+  const at = recAt(Q.yt.getCurrentTime() || 0);
+  if (!at) {
+    if (HL) HL.delete('say-w');
+    msg((Q.paused ? 'מושהה · ' : '') + Q.r.who);
+    return;
+  }
+  const { e, k } = at, p = e.p, pl = recPlan(p), w = pl.words[k];
+  if (Q.p !== p) { if (Q.p) Q.p.classList.remove('say'); p.classList.add('say'); Q.p = p; }
+  const rr = rng(p, pl, w.a, w.b);
+  if (rr && HL) HL.set('say-w', new Highlight(rr));
+  follow((rr && rr.getClientRects()[0]) || p.getBoundingClientRect());
+  msg((Q.paused ? 'מושהה · ' : '') + secName(p));
+}
+function recToggle() {
+  if (!Q.yt) return;
+  if (Q.paused) Q.yt.playVideo(); else Q.yt.pauseVideo();
+}
+// to the start of the next or previous followed paragraph (back once: to the start of this one)
+function recJump(d) {
+  if (!Q.yt || !Q.list.length) return;
+  const t = Q.yt.getCurrentTime() || 0;
+  let to = null;
+  if (d > 0) { const n = Q.list.find((x) => x.t[0] > t + 0.3); if (n) to = n.t[0]; }
+  else { const b = Q.list.filter((x) => x.t[0] < t - 1.5); if (b.length) to = b[b.length - 1].t[0]; }
+  if (to === null) return;
+  R.userAt = 0; Q.yt.seekTo(to + 0.02, true); recTick();
+}
+function recRate() {
+  const k = RRATES.findIndex((x) => x[0] === Q.rate);
+  Q.rate = RRATES[(k + 1) % RRATES.length][0];
+  try { if (Q.yt) Q.yt.setPlaybackRate(Q.rate); } catch (e) {}
+  recBtn();
+}
+// a tap on a word that the recording says plays from that word
+function recTap(e) {
+  if (!Q.yt || e.target.closest('summary,button,a,select,input')) return;
+  const sel = getSelection(); if (sel && !sel.isCollapsed) return;
+  const p = e.target.closest('p.t'); if (!p) return;
+  const es = Q.list.filter((x) => x.p === p); if (!es.length) return;
+  const pl = recPlan(p);
+  let k = -1;
+  pl.words.forEach((w, i) => {
+    const rr = rng(p, pl, w.a, w.b);
+    if (rr && [...rr.getClientRects()].some((c) => e.clientX >= c.left - 2 && e.clientX <= c.right + 2 && e.clientY >= c.top - 2 && e.clientY <= c.bottom + 2)) k = i;
+  });
+  if (k < 0) k = 0;
+  const t = Q.yt.getCurrentTime() || 0;
+  // a paragraph said more than once: the saying nearest to where the recording is
+  const ent = es.reduce((a, b) => (Math.abs(b.t[0] - t) < Math.abs(a.t[0] - t) ? b : a));
+  R.userAt = 0; Q.yt.seekTo(ent.t[k] + 0.02, true);
+  if (Q.paused) Q.yt.playVideo();
+  recTick();
+}
+// for making and checking the timing data: the paragraphs shown, their keys and their words
+window.SiddurRec = { data: REC_DATA, key: recKey, plan: recPlan, paras };
+
 
 // ---- install on the phone, the same way as in תהילים מבואר
 // the install link always points at the real site; inside an embedded preview the page only links out to it
